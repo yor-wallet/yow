@@ -54,7 +54,7 @@ export function ProductCard({
       data-tilt=""
       className={cn(
         'spotlight holo-border-hover group relative flex h-full min-w-0 flex-col overflow-hidden rounded-card border border-border bg-surface/90 shadow-card',
-        'tilt-3d transition-[transform,box-shadow,border-color] duration-(--dur-card) ease-premium hover:shadow-glow-blue',
+        'tilt-3d transition-[transform,scale,box-shadow,border-color] duration-(--dur-card) ease-ios hover:shadow-glow-blue active:scale-[0.985]',
         className,
       )}
     >

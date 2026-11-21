@@ -97,7 +97,7 @@ export function MegaMenu({ categories }: { categories: NavCategory[] }) {
                 onMouseEnter={() => hoverOpen(item.id)}
                 onMouseLeave={hoverClose}
               >
-                <div className="animate-fade-in rounded-card border border-border bg-surface p-5 shadow-float">
+                <div className="material origin-top animate-menu-in rounded-[22px] p-5">
                   <div className={cn('grid gap-6', item.groups.length > 1 ? 'grid-cols-4' : 'grid-cols-1')}>
                     {item.groups.map((group) => (
                       <div key={group.id} className="min-w-0">

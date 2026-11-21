@@ -32,11 +32,7 @@ export async function Header() {
   return (
     <>
       {/* Desktop */}
-      <header
-        className="sticky top-0 z-40 hidden lg:block"
-        style={{ background: 'var(--doom-header)', backdropFilter: 'blur(18px) saturate(140%)', WebkitBackdropFilter: 'blur(18px) saturate(140%)' }}
-        data-testid="desktop-header"
-      >
+      <header className="material-bar sticky top-0 z-40 hidden lg:block" data-testid="desktop-header">
         <div className="page-container flex h-18 items-center gap-6">
           <Link href="/" aria-label={t('home')} className="inline-flex min-h-11 shrink-0 items-center rounded-lg transition-[filter] duration-(--dur-nav) hover:drop-shadow-[0_0_14px_rgb(0_217_255/0.45)]">
             <Logo height={40} priority />

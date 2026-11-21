@@ -20,8 +20,8 @@ export function MobileHeader({ counts, areaOptions, area }: { counts: HeaderCoun
   return (
     <>
       <header
-        className="band-scroll-shadow sticky top-0 z-40 border-b border-border text-fg lg:hidden"
-        style={{ paddingTop: 'var(--safe-top)', background: 'var(--doom-header)', backdropFilter: 'blur(12px)', WebkitBackdropFilter: 'blur(12px)' }}
+        className="material-bar band-scroll-shadow sticky top-0 z-40 border-b border-border text-fg lg:hidden"
+        style={{ paddingTop: 'var(--safe-top)' }}
         data-testid="mobile-header"
       >
         <div className="grid h-14 grid-cols-[1fr_auto_1fr] items-center ps-[max(8px,var(--safe-left))] pe-[max(8px,var(--safe-right))]">

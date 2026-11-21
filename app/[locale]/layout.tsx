@@ -94,6 +94,16 @@ export default async function LocaleLayout({ children, params }: Props) {
       className={`${plexSans.variable} ${plexArabic.variable}`}
       suppressHydrationWarning
     >
+      <head>
+        {/* Before the first paint: modest devices (little memory, few cores) and data saver get solid surfaces instead of
+            frosted glass (globals.css → html[data-perf='lite']). Nothing else changes; failures are ignored. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "try{var n=navigator,m=n.deviceMemory,c=n.hardwareConcurrency,s=n.connection&&n.connection.saveData;if((m&&m<=2)||(c&&c<=2)||s)document.documentElement.setAttribute('data-perf','lite')}catch(e){}",
+          }}
+        />
+      </head>
       <body className="flex min-h-dvh flex-col">
         <AmbientBackground />
         <NextIntlClientProvider>

@@ -7,7 +7,7 @@
  *   When a navigation fails (offline) the offline page is shown instead.
  * Bump VERSION to invalidate caches.
  */
-const VERSION = 'doom-v4'; // v4: heavier, clearer Arabic typography (cached styles must refresh)
+const VERSION = 'doom-v5'; // v5: Apple-style glass and motion (cached styles must refresh)
 const STATIC_CACHE = `${VERSION}-static`;
 const OFFLINE_URL = '/offline.html';
 const PRECACHE = [

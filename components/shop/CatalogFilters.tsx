@@ -135,7 +135,7 @@ export function CatalogToolbar({ facets, filters, total, q, subcategories = [], 
       <BottomSheet {...sheet.props} title={t('filters.title')}>
         <div className="flex flex-col gap-5 pb-2">
           <FilterPanel facets={facets} filters={draft} subcategories={subcategories} apply={(next) => setDraft((d) => ({ ...d, ...next }))} idPrefix="m" />
-          <div className="sticky bottom-0 -mx-1 flex gap-3 bg-bg px-1 pb-1 pt-3">
+          <div className="sticky bottom-0 -mx-1 flex gap-3 bg-[var(--mat-thick)] px-1 pb-1 pt-3">
             {draftCount > 0 ? (
               <Button type="button" variant="outline" onClick={() => setDraft({ ...DEFAULT_FILTERS, sort: draft.sort })} className="flex-1" data-testid="clear-draft">
                 {t('filters.clear')}

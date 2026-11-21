@@ -6,10 +6,9 @@ export type ButtonVariant = 'primary' | 'secondary' | 'accent' | 'outline' | 'gh
 export type ButtonSize = 'sm' | 'md' | 'lg' | 'icon';
 
 const base =
-  'relative inline-flex select-none items-center justify-center gap-2 whitespace-nowrap rounded-xl font-semibold ' +
-  'transition-[transform,box-shadow,background-color,border-color,color,opacity] duration-(--dur-btn) ease-snappy ' +
+  'press relative inline-flex select-none items-center justify-center gap-2 whitespace-nowrap rounded-xl font-semibold ' +
   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ' +
-  'active:scale-[0.98] disabled:pointer-events-none disabled:opacity-55 aria-disabled:pointer-events-none aria-disabled:opacity-55';
+  'disabled:pointer-events-none disabled:opacity-55 aria-disabled:pointer-events-none aria-disabled:opacity-55';
 
 const variants: Record<ButtonVariant, string> = {
   // Primary action: yellow with navy text (13.35:1) and a navy hairline that separates it from light backgrounds.

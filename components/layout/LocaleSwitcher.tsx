@@ -153,7 +153,7 @@ function LocaleMenu({ current, href, className, label }: { current: Locale; href
       {open ? (
         <ul
           id={menuId}
-          className="absolute end-0 top-full z-50 mt-2 w-44 animate-fade-in overflow-hidden rounded-2xl border border-border bg-surface p-1 shadow-float"
+          className="material absolute end-0 top-full z-50 mt-2 w-44 origin-top animate-menu-in overflow-hidden rounded-[18px] p-1"
         >
           {locales.map((l) => (
             <li key={l}>

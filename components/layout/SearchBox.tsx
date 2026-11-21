@@ -170,7 +170,7 @@ export function SearchBox({
           id={listId}
           role="listbox"
           aria-label={ts('suggestionsLabel')}
-          className="absolute inset-x-0 top-full z-50 mt-1 max-h-[70dvh] animate-fade-in overflow-y-auto rounded-2xl border border-border bg-surface p-1 shadow-float"
+          className="material absolute inset-x-0 top-full z-50 mt-1.5 max-h-[70dvh] origin-top animate-menu-in overflow-y-auto rounded-[20px] p-1"
           data-testid="search-suggestions"
         >
           {items.length === 0 ? (

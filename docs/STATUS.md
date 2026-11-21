@@ -94,6 +94,13 @@ Détail et liste des modèles : [docs/CATALOGUE_2026.md](CATALOGUE_2026.md).
 - ✅ Tests : 36 unitaires dédiés (adresses, montants, formes de réponses des trois réseaux, quorum, parcours complet jusqu'au crédit du portefeuille) + e2e de la page (3 appareils, arabe RTL).
 - ⛔ Pas encore en ligne ; pas encore testé avec un vrai paiement. USDT uniquement ; détection automatique sans identifiant et vente de cartes cadeaux non faites (voir `docs/PAYMENTS.md` §9).
 
+### Style Apple : verre et animations iOS, sans ralentir (21 novembre 2026)
+- ✅ Matières « verre » (`material-bar`, `material`, `material-thick`) : en-tête, barre d'onglets flottante du téléphone (pastille jaune qui glisse d'un onglet à l'autre), menus et suggestions, notifications, fenêtres / feuilles / tiroirs, barre d'achat de la fiche produit. Règles et durées : `docs/IDENTITY.md`.
+- ✅ Animations : courbe iOS, ressorts calculés par le navigateur (`linear()`), appui « ressort » sur tous les boutons ; uniquement `transform` / `opacity`. Aucun moteur d'animation ajouté (chaque bibliothèque en plus alourdirait le téléchargement) : le moteur du navigateur + `motion` déjà présent.
+- ✅ Garde-fous : appareils modestes, économie de données, transparence réduite → surfaces pleines ; mouvement réduit respecté. Flou retiré du voile plein écran et du pied de page (coûteux, invisible).
+- ✅ Vitesse : la première photo produit de l'accueil (élément le plus grand sur téléphone) est chargée en priorité — l'accueil téléphone était à 4,7 s (mesure du 21/11, `docs/PERFORMANCE.md`).
+- ✅ Tests : 388 unitaires, 237 navigateur (iPhone SE, iPad mini, PC).
+
 ### Cartes cadeaux traitées par l'équipe, raisons claires au paiement, livraison chiffrée (15 novembre 2026)
 - ✅ **Administration › Finance › Cartes cadeaux** (`/admin/finance/gift-cards`, rôles FINANCE / ADMIN / SUPERADMIN) : file par statut, fiche (carte, client, photo et code affichés à la demande, chaque affichage audité), **Valider** (valeur réellement encaissée → portefeuille crédité moins la commission), **Refuser** (note obligatoire), « en cours de vérification ». E-mail à l'équipe à chaque nouvelle carte, e-mail de décision au client. Une carte envoyée depuis son propre compte ne peut pas être traitée par ce compte.
 - ✅ Paiement et « payer cette commande » : la vraie raison d'un moyen indisponible (avant : « Pas encore disponible » pour la crypto bloquée par l'identité) + encart « Vérifiez votre identité » avec bouton, aussi sur la recharge.

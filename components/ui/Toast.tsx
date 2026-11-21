@@ -96,7 +96,7 @@ function ToastCard({ item, dismiss }: { item: ToastItem; dismiss: (id: number) =
   const Icon = icons[item.variant];
   return (
     <div
-      className="pointer-events-auto flex w-full animate-toast-in items-start gap-3 rounded-2xl glass p-3.5 shadow-float"
+      className="material pointer-events-auto flex w-full origin-top animate-toast-in items-start gap-3 rounded-[22px] p-3.5"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       onFocus={() => setPaused(true)}

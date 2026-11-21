@@ -337,7 +337,7 @@ export function ProductHero({ product, favorite, delivery }: { product: ProductD
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {/* Phones: the orange button is pinned above the tab bar. */}
             <div
-              className="max-lg:fixed max-lg:inset-x-0 max-lg:bottom-[calc(var(--bottom-nav-h)+var(--safe-bottom))] max-lg:z-30 max-lg:border-t max-lg:border-border max-lg:bg-bg max-lg:py-2 max-lg:ps-[max(16px,var(--safe-left))] max-lg:pe-[max(16px,var(--safe-right))]"
+              className="max-lg:material max-lg:fixed max-lg:inset-x-3 max-lg:bottom-[calc(var(--bottom-nav-h)+var(--safe-bottom)+16px)] max-lg:z-30 max-lg:rounded-[24px] max-lg:p-2"
               data-testid="buy-bar"
             >
               <Button type="button" variant="accent" size="lg" fullWidth disabled={!canBuy} loading={pending} loadingLabel={t('adding')} onClick={() => addToCart()} leadingIcon={<ShoppingCart size={20} aria-hidden="true" className="flip-rtl" />} data-testid="add-to-cart">

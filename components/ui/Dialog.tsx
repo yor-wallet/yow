@@ -125,7 +125,7 @@ export function DialogFrame({
     >
       <div
         aria-hidden="true"
-        className="absolute inset-0 animate-fade-in bg-[var(--doom-overlay)] backdrop-blur-[2px]"
+        className="absolute inset-0 animate-fade-in bg-[var(--doom-overlay)]"
         onClick={onClose}
         data-testid="dialog-overlay"
       />
@@ -137,7 +137,7 @@ export function DialogFrame({
         aria-describedby={description ? descId : undefined}
         tabIndex={-1}
         className={cn(
-          'relative flex w-full flex-col overflow-hidden border border-border bg-surface text-fg shadow-float outline-none',
+          'material-thick relative flex w-full flex-col overflow-hidden text-fg outline-none',
           isDrawer
             ? 'h-full max-w-md animate-drawer-in rounded-none border-y-0 border-s-0'
             : isSheet

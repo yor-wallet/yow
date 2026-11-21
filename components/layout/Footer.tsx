@@ -20,7 +20,7 @@ export async function Footer() {
   return (
     <footer
       data-theme="dark"
-      className="relative mt-16 bg-night/85 text-fg backdrop-blur-sm max-lg:pb-[calc(var(--bottom-nav-h)+var(--safe-bottom)+8px)]"
+      className="relative mt-16 bg-night text-fg max-lg:pb-[calc(var(--bottom-nav-h)+var(--safe-bottom)+24px)]"
       data-testid="site-footer"
     >
       <span aria-hidden="true" className="doom-hairline top-0" />

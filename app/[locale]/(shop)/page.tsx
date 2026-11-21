@@ -80,7 +80,7 @@ export default async function HomePage({ params }: Props) {
 
       {/* Approved phone design: "Picks for you" comes right after the categories. */}
       <Suspense fallback={<RailSkeleton id="recommended" />}>
-        <Rail railKey="recommended" locale={locale} />
+        <Rail railKey="recommended" locale={locale} priorityImages />
       </Suspense>
 
       <Suspense fallback={<RailSkeleton id="deals" />}>
@@ -126,7 +126,7 @@ async function Chips() {
   );
 }
 
-async function Rail({ railKey, locale, children }: { railKey: RailKey; locale: string; children?: React.ReactNode }) {
+async function Rail({ railKey, locale, priorityImages = false, children }: { railKey: RailKey; locale: string; priorityImages?: boolean; children?: React.ReactNode }) {
   const [t, products, session] = await Promise.all([getTranslations('home'), getHomeRail(railKey, locale), getSession()]);
   const favoriteIds = await favoriteIdsFor(session?.user.id, products.map((p) => p.id));
   return (
@@ -143,7 +143,7 @@ async function Rail({ railKey, locale, children }: { railKey: RailKey; locale: s
         emptyText={t(`sections.${railKey}.emptyText`)}
         products={products}
         favoriteIds={favoriteIds}
-        priorityImages={false}
+        priorityImages={priorityImages}
       />
     </>
   );

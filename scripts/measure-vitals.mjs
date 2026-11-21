@@ -9,7 +9,8 @@ import fs from 'node:fs';
 
 const BASE = process.env.BASE || 'http://localhost:3000';
 const RUNS = Number(process.env.RUNS || 3);
-const PAGES = [['home', '/ar'], ['category', '/ar/category/smartphones'], ['product', '/ar/product/demo-phone-apple-1'], ['cart', '/ar/cart']];
+// PRODUCT_PATH: a product that exists on the measured site (the demo product exists only in the demo database).
+const PAGES = [['home', '/ar'], ['category', '/ar/category/smartphones'], ['product', process.env.PRODUCT_PATH || '/ar/product/demo-phone-apple-1'], ['cart', '/ar/cart']];
 const median = (a) => [...a].sort((x, y) => x - y)[Math.floor(a.length / 2)];
 
 async function once(browser, device, path) {

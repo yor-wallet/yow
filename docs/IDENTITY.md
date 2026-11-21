@@ -27,9 +27,16 @@ Contraste marine sur jaune : 13,35:1. Les anciens noms d'utilitaires (`blue`, `c
 - Arabe : **IBM Plex Sans Arabic** ; latin : **IBM Plex Sans**. WOFF2 auto-hébergés, graisses 400/500/600/700, `font-display: swap`, repli `Tahoma, Arial, sans-serif`.
 - Titres et texte utilisent la même famille (la graisse porte la hiérarchie).
 
-## Mouvement
-- Courbe d'entrée `cubic-bezier(.2,.7,.2,1)` ; appui 110 ms (`scale(.98)`), fondu de page et tiroirs 200 ms, survol de carte 150 ms, galerie 220 ms.
-- Effets décoratifs retirés : halos néon, bordures holographiques animées, scène d'ambiance. `prefers-reduced-motion` neutralise toutes les durées.
+## Matières et mouvement — style Apple (demande du propriétaire, 21/11/2026)
+- **Matières « verre »** (`app/globals.css`, section *Apple-style materials and motion*) : couches translucides, dépolies et saturées pour ce qui flotte au-dessus de la page, avec un filet de bord et un reflet fin en haut.
+  - `material-bar` (en-tête PC et téléphone) : verre fin, le contenu défile visiblement dessous ;
+  - `material` (barre d'onglets flottante du téléphone, menus, suggestions de recherche, notifications, barre d'achat de la fiche produit) ;
+  - `material-thick` (fenêtres, feuilles du bas, tiroirs : formulaires et textes longs, quasi opaques pour rester lisibles).
+  - Le jaune (#FEE225) reste la couleur d'action ; l'onglet actif est une pastille jaune qui glisse d'un onglet à l'autre.
+- **Mouvement** : courbe iOS `cubic-bezier(.32,.72,0,1)` pour les entrées, feuilles et tiroirs ; **ressorts** calculés une fois par le navigateur (`linear()` échantillonné sur un ressort amorti) : `--spring-smooth` (sans rebond), `--spring-snappy` (≈ 0,5 %), `--spring-bouncy` (≈ 4,5 %, appui relâché, notifications). Appui : réduction rapide à 97 % tant que le doigt reste, retour en ressort au relâchement (`press`).
+- **Performance** : uniquement `transform` et `opacity` (calculés par la carte graphique, pas de mise en page, aucun JavaScript par image) ; le flou n'est appliqué qu'aux petits éléments fixes (barres, menus, panneaux), jamais au voile plein écran derrière une fenêtre ni au pied de page.
+- **Garde-fous** : appareils modestes (≤ 2 Go de mémoire ou ≤ 2 cœurs) et mode économie de données → surfaces pleines sans flou (`html[data-perf='lite']`, petit script dans `<head>`) ; idem si le système demande moins de transparence ou si le navigateur ne sait pas flouter ; `prefers-reduced-motion` neutralise toutes les durées.
+- Durées : appui 90 ms, relâchement 520 ms (ressort), fondu de page 260 ms, menus 240 ms, feuilles et tiroirs 460 ms, fenêtres et notifications 460 ms (ressort).
 
 ## Reste à faire du cahier des charges
 Isolation `<bdi>` : faite pour les noms de produits (`Ltr`) et les prix (`Price`). Reste : liste vérifiée de tous les boutons, mesures LCP / INP / CLS avant-après.
