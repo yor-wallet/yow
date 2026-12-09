@@ -1,0 +1,10 @@
+{
+  "name": "doom-cloudflare-tools",
+  "private": true,
+  "type": "module",
+  "description": "Helpers to deploy the Worker from an environment whose proxy rewrites the Authorization header (see docs/DEPLOY-CLOUDFLARE.md, section 6, voie C).",
+  "dependencies": {
+    "hash-wasm": "4.13.0",
+    "mime": "3.0.0"
+  }
+}

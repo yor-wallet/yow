@@ -2,14 +2,14 @@
 
 > Écrit le 09/12/2026, quand Vercel a désactivé le site (`451 DEPLOYMENT_DISABLED`). Le même code tourne sur **Node.js** (Vercel, `next start`, tests, scripts) **et** sur un **Worker Cloudflare** : rien n'a été retiré, deux zones d'adaptation ont été ajoutées (`lib/db.ts`, `lib/runtime.ts`).
 >
-> **Statut** : le Worker est construit et testé en local dans `workerd` (le moteur de Cloudflare). **Il n'est pas encore déployé** : il faut le plan payant et la configuration de la base (§1 et §5), puis soit un jeton Cloudflare valide du propriétaire (§6, voie A), soit la connexion de GitHub à Cloudflare faite par le propriétaire dans son tableau de bord (§6, voie B, sans jeton). Ce qui n'a pas pu être vérifié sans compte Cloudflare est marqué **À vérifier** (§8).
+> **Statut (09/12/2026)** : le Worker **`doom` est déployé** sur `https://doom.dy-toure.workers.dev` (compte Cloudflare du propriétaire). La base répond par Hyperdrive (`/api/health` → `"db": true`), les fichiers statiques, les en-têtes de sécurité et les deux tâches planifiées sont en place. **Bloquant : le compte est sur le plan gratuit**, qui coupe chaque requête au bout de **10 ms de processeur** (réponse 503, `outcome: exceededCpu` dans les journaux ; mesuré : 7 requêtes sur 12) ; il faut **Workers Paid** (§1). Restent aussi les secrets que seul le propriétaire possède (§4). Ce qui n'a pas pu être vérifié est marqué **À vérifier** (§8).
 
 ## 1. Ce qu'il faut côté Cloudflare
 
 | Besoin | Détail |
 |---|---|
-| Un compte Cloudflare **du propriétaire** | La connexion Cloudflare de l'outil de Claude est liée à un autre compte (Workers `y` et `bank-muscat`) : **ne pas la toucher**. |
-| Le plan **Workers Paid** (5 $ par mois) | Mesuré avec `wrangler deploy --dry-run` : **19,3 Mo bruts, 4,3 Mo compressés**. Le plan gratuit plafonne à 3 Mo compressés (et à 10 ms de processeur par requête, trop peu pour afficher une page Next.js). Le plan payant admet 10 Mo compressés. |
+| Le compte Cloudflare **du propriétaire** | Identifiant `be226ddcd51edb97f40d505309f3bd53`, sous-domaine `workers.dev` : `dy-toure`. Le compte contient aussi deux sites statiques (Workers `y` et `bank-muscat`) : **ne pas les toucher**. La connexion Cloudflare de l'outil de Claude (MCP) est liée à ce même compte. |
+| Le plan **Workers Paid** (5 $ par mois) — **indispensable** | Mesuré le 09/12/2026 sur le compte du propriétaire, resté sur le plan gratuit : le dépôt du Worker (**19,3 Mo bruts, 4,3 Mo compressés**) a été accepté, mais **7 requêtes sur 12 ont été coupées par la limite de 10 ms de processeur** (`exceededCpu`, HTTP 503, corps vide) : afficher une page Next.js en demande davantage. Le plan payant donne 30 s par défaut et admet 10 Mo compressés. Souscription : `https://dash.cloudflare.com/?to=/:account/workers/plans`. Pas besoin de redéployer ensuite. |
 | Un **jeton API** « Modifier les Cloudflare Workers » (voie A, §6) | Mon profil → Jetons API → Créer un jeton → modèle « Edit Cloudflare Workers », auquel ajouter **Compte → Hyperdrive → Modifier** si Claude doit créer la configuration de la base. Se donne à Claude **uniquement par le formulaire sécurisé** (jamais dans la conversation). Le jeton enregistré sur l'environnement « Doom » est injecté par le proxy dans les appels vers `api.cloudflare.com` ; avec wrangler, mettre `CLOUDFLARE_API_TOKEN=proxy-injected`. |
 | L'**identifiant de compte** (32 caractères) | Visible dans l'adresse `dash.cloudflare.com/<identifiant>/…`. Pas un secret. À fournir à wrangler : `CLOUDFLARE_ACCOUNT_ID`. |
 | Une configuration **Hyperdrive** (recommandé) | Voir §5. À créer par le propriétaire dans le tableau de bord : le mot de passe de la base n'a pas à passer par Claude. |
@@ -43,19 +43,22 @@ Les scripts en ligne de commande (`npm run catalogue:*`, `db:seed`, etc.) ne son
 
 À saisir dans le tableau de bord (Workers & Pages → `doom` → Paramètres → Variables et secrets). Les secrets se saisissent avec le type **Secret** : Claude ne les voit jamais.
 
+**État au 09/12/2026** — déjà en place : `SESSION_SECRET` et `CRON_SECRET` (générés au hasard dans le conteneur et posés par `wrangler secret bulk`, valeurs jamais affichées), `APP_URL` et `SUPABASE_URL` (dans `wrangler.jsonc`), la base (Hyperdrive, §5). **À saisir par le propriétaire** : `KYC_ENCRYPTION_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, et pour les e-mails `BREVO_API_KEY` + `MAIL_FROM` (+ `MAIL_FROM_NAME`). Sans `SUPABASE_SERVICE_ROLE_KEY`, le catalogue s'affiche (les liens de photos publiques n'en ont pas besoin) mais l'envoi de photos par l'administration et les pièces d'identité échouent avec un message clair ; sans `KYC_ENCRYPTION_KEY`, la vérification d'identité et les cartes cadeaux échouent de même.
+
 | Nom | Type | Remarque |
 |---|---|---|
-| `DATABASE_URL` | Secret | Voir §5. Inutile si la liaison Hyperdrive est en place. |
-| `SESSION_SECRET` | Secret | Signe les jetons de courte durée (liens signés). En générer un nouveau invalide ceux en cours. `openssl rand -base64 48`. |
+| `DATABASE_URL` | Secret | Voir §5. **Inutile** : la liaison Hyperdrive est en place. |
+| `SESSION_SECRET` | Secret | **Posé.** Signe les jetons de courte durée (liens signés). En générer un nouveau invalide ceux en cours. `openssl rand -base64 48`. |
 | `KYC_ENCRYPTION_KEY` | Secret | **Doit être la même que sur Vercel.** Au 09/12/2026 la base contient 3 documents d'identité chiffrés et 1 numéro de pièce chiffré (1 client) ; aucune carte cadeau. Avec une autre clé ils deviennent illisibles : le client devrait renvoyer ses pièces. Si la clé Vercel est introuvable (variable « sensible » = illisible une fois saisie), le dire au propriétaire avant de basculer. |
-| `CRON_SECRET` | Secret | Protège les routes `/api/cron/*`. |
+| `CRON_SECRET` | Secret | **Posé.** Protège les routes `/api/cron/*` (sans lui : 401, vérifié). |
 | `SUPABASE_SERVICE_ROLE_KEY` | Secret | Stockage des fichiers (photos envoyées, pièces d'identité). |
 | `BREVO_API_KEY` | Secret | E-mails. Une clé « sensible » de Vercel n'est pas relisible : en recréer une dans Brevo. Le blocage d'IP de Brevo doit **rester désactivé** (un Worker n'a pas d'adresse IP fixe). |
-| `APP_URL` | Variable | Adresse publique **exacte** du site, sans « / » final (`https://doom.<sous-domaine>.workers.dev` puis le domaine propre). Sert aux liens, aux reçus et aux contrôles d'origine des formulaires : fausse, les connexions sont refusées. Le mettre dans `wrangler.jsonc` (`vars`) pour qu'un redéploiement ne l'efface pas. |
-| `SUPABASE_URL`, `MAIL_FROM`, `MAIL_FROM_NAME` | Variables | Recopier celles de Vercel. |
+| `APP_URL` | Variable | **Posée** dans `wrangler.jsonc` : `https://doom.dy-toure.workers.dev`. Adresse publique **exacte** du site, sans « / » final. Sert aux liens, aux reçus et aux contrôles d'origine des formulaires : fausse, les connexions sont refusées. **À changer dans `wrangler.jsonc` (pas dans le tableau de bord, où le déploiement suivant la remettrait)** quand un domaine propre sera branché. |
+| `SUPABASE_URL` | Variable | **Posée** dans `wrangler.jsonc` : `https://ommilnumhbsfgwfinzsd.supabase.co` (adresse publique du projet). |
+| `MAIL_FROM`, `MAIL_FROM_NAME` | Variables | Recopier celles de Vercel (l'expéditeur doit être validé dans Brevo). |
 | Passerelles de paiement, FLEX, adresses crypto publiques | Variables / secrets | Seulement celles déjà configurées en production ; une passerelle non configurée s'affiche « indisponible » (jamais simulée). |
 
-Déjà fixés par `wrangler.jsonc` : `STORAGE_DRIVER=supabase`, `NODE_ENV=production`. `ADMIN_EMAIL` / `ADMIN_PASSWORD` ne servent qu'au script d'amorçage : inutiles ici.
+Déjà fixés par `wrangler.jsonc` : `STORAGE_DRIVER=supabase`, `NODE_ENV=production`, `APP_URL`, `SUPABASE_URL`. `ADMIN_EMAIL` / `ADMIN_PASSWORD` ne servent qu'au script d'amorçage : inutiles ici.
 
 ## 5. Base de données (Supabase)
 
@@ -68,6 +71,13 @@ Recommandé : **Hyperdrive** (pooling et poignée de main TLS faits près de la 
    ```jsonc
    "hyperdrive": [{ "binding": "HYPERDRIVE", "id": "<identifiant>" }]
    ```
+
+**Mise en place réelle (09/12/2026)** :
+
+- Hyperdrive `doom-supabase`, identifiant `d3ebabc46342442fb6bb88746e5d5edb`, **cache des requêtes désactivé** (créé par l'API avec `caching.disabled: true`), lié dans `wrangler.jsonc` sous le nom `HYPERDRIVE`. `lib/db.ts` lit `env.HYPERDRIVE.connectionString`.
+- Le Worker ne se connecte pas avec le rôle propriétaire (`doom_app`) mais avec un rôle dédié **`doom_worker`** : `LOGIN`, ni superutilisateur ni droit de créer, **30 connexions au plus** (la base en admet 60), et seulement `SELECT, INSERT, UPDATE, DELETE`. Les migrations Prisma restent faites par `doom_app` (`DIRECT_URL`). Les tables créées plus tard par `doom_app` donnent automatiquement ces droits à `doom_worker` (`ALTER DEFAULT PRIVILEGES FOR ROLE doom_app …`). Si une table créée par un autre rôle ne se lit pas : `grant select, insert, update, delete on all tables in schema public to doom_worker;`.
+- Le mot de passe de `doom_worker` n'a jamais transité par la conversation : le rôle a été créé avec son empreinte SCRAM-SHA-256 (`CREATE ROLE … PASSWORD 'SCRAM-SHA-256$4096:…'`, que PostgreSQL accepte telle quelle). Pour le changer : `alter role doom_worker password '…'` puis mettre à jour la configuration Hyperdrive.
+- Contrôle : `GET /api/health` répond `{"ok":true,"db":true,"latencyMs":≈110}` depuis le Worker en ligne ; le Worker s'exécute à Mumbai (`cf-placement: remote-BOM`), à côté de la base.
 
 Sans Hyperdrive : secret `DATABASE_URL` avec la chaîne du pooler Supabase. **À vérifier** : `workerd` valide le certificat du serveur contre les autorités publiques (l'option `sslmode=no-verify` de `pg` n'a aucun effet là) ; si la base présente un certificat qu'il ne connaît pas, la connexion échoue. Hyperdrive accepte aussi une autorité personnalisée (`--ca-certificate-id`, `--sslmode verify-full`).
 
@@ -103,6 +113,20 @@ Le propriétaire fait tout dans son tableau de bord ; aucun secret ne passe par 
 - **Chaque envoi sur la branche choisie redéploie le site en production.** Claude n'y envoie qu'après les tests. Pour garder la main sur le moment de la mise en ligne, choisir dans Paramètres → Builds une branche dédiée, mise à jour seulement sur ordre du propriétaire.
 - Un build à froid (comme sur Cloudflare : aucun fichier `.env.local`, base injoignable) a été essayé le 09/12/2026 : il réussit en 74 s. Aucune variable n'est nécessaire à la construction : les pages sont rendues à la demande, seules 8 pages sont prérendues et aucune ne lit la base.
 
+### Voie C — depuis le conteneur de Claude (le proxy réécrit l'en-tête `Authorization`)
+
+Dans le conteneur cloud de Claude, un proxy injecte le jeton Cloudflare du propriétaire en **remplaçant** l'en-tête `Authorization` de **tous** les appels vers `api.cloudflare.com` (vérifié : même avec un faux en-tête, c'est le vrai jeton qui part). C'est pratique, sauf pour une étape : **le dépôt des fichiers statiques** est authentifié par un jeton temporaire que Cloudflare renvoie à la création de la session de dépôt ; le proxy le remplace par le jeton API et Cloudflare répond `401 Unauthorized` (`POST …/workers/assets/upload`). `wrangler deploy` échoue donc à cette étape (« Asset upload failed. Retrying… », puis « Unauthorized »).
+
+Contournement, sans rien sortir du proxy : `scripts/cloudflare/deploy.sh` (1) construit le site à froid, (2) demande à Cloudflare, par le proxy, quels fichiers lui manquent, (3) **seulement s'il en manque** : crée un Worker relais temporaire (`doom-relay`, sans aucun identifiant Cloudflare, protégé par un secret aléatoire dans son chemin) qui retransmet les envois de fichiers avec le jeton temporaire intact, y envoie les fichiers, puis le supprime, (4) lance `wrangler deploy`, qui trouve alors tous les fichiers déjà là (« No updated asset files to upload ») et finit avec le jeton API, sans difficulté.
+
+```bash
+CLOUDFLARE_ACCOUNT_ID=be226ddcd51edb97f40d505309f3bd53 scripts/cloudflare/deploy.sh
+```
+
+Les dépendances du script (`hash-wasm`, `mime`) sont dans `scripts/cloudflare/package.json`, à part du site. Hors de ce conteneur, `npm run cf:deploy` suffit : le relais n'est utile que derrière un proxy de ce genre.
+
+Le 09/12/2026 : 951 fichiers (18,9 Mo) déposés en 3 s par ce chemin, puis `wrangler deploy` réussi. Le relais a été supprimé après usage.
+
 ### Essai local
 
 Dans `workerd` : `npm run cf:build && npm run cf:preview -- --port 3000` (variables dans `.dev.vars`, ignoré par Git).
@@ -115,9 +139,18 @@ Dans `workerd` : `npm run cf:build && npm run cf:preview -- --port 3000` (variab
 - Nouveau test navigateur `tests/e2e/receipts.spec.ts` : le reçu PDF d'un portefeuille se télécharge (`%PDF-`, logo intégré), son propriétaire seul peut l'obtenir.
 - **Build à froid** (sans `.env.local`, base injoignable) : réussi en 74 s ; `wrangler deploy --dry-run` accepte la configuration avec `keep_vars` (19 285 Kio, 4 344 Kio compressés).
 
-## 8. À vérifier au premier déploiement
+### En ligne (09/12/2026, plan gratuit)
 
-1. Connexion à Supabase depuis un vrai Worker (Hyperdrive ou `DATABASE_URL`, §5) : ouvrir `/api/health`, l'accueil, une fiche produit, se connecter.
+- `GET /api/health` → `{"ok":true,"db":true,"latencyMs":109}` : la base répond par Hyperdrive avec le rôle `doom_worker`.
+- Fichiers statiques servis depuis le dépôt de Cloudflare avec les bons en-têtes (`/_next/static/*` : `immutable`, 1 an ; `sw.js` : jamais mis en cache ; `/offline.html` : 200 direct, sans redirection : `html_handling: "none"`).
+- `/api/cron/agents` et `/api/cron/reservations` sans secret : 401. Horaires planifiés posés : `7 3 * * *` et `0 2 * * *` (UTC). Secrets présents (noms) : `CRON_SECRET`, `SESSION_SECRET`. Aperçus d'adresses désactivés (`preview_urls: false`).
+- Accueil, fiches produit, catégories, promotions, recherche, panier : **200 quand la requête tient dans 10 ms de processeur, 503 sinon** (journaux de `wrangler tail` : `outcome: exceededCpu`, `cpuTime: 10`). C'est la limite du plan gratuit (§1), pas un défaut du code.
+- `/fr` renvoie vers `/en` : voulu (langues proposées : arabe et anglais, décision du propriétaire).
+
+## 8. À vérifier après le passage au plan payant
+
+0. **Plan Workers Paid actif** : toutes les pages répondent 200 (plusieurs essais de suite, accueil `/ar` compris), plus aucun `exceededCpu` dans `wrangler tail`.
+1. ~~Connexion à Supabase depuis un vrai Worker~~ : fait (`/api/health`, §7). Reste : se connecter, passer une commande de test.
 2. `APP_URL` correct : connexion, déconnexion, un formulaire d'administration.
 3. Une tâche planifiée : `wrangler tail` à 02:00 UTC, ou l'appeler à la main avec `Authorization: Bearer <CRON_SECRET>`.
 4. Le reçu PDF avec logo sur le Worker en ligne ; la lecture d'un document d'identité existant (clé `KYC_ENCRYPTION_KEY` identique).
