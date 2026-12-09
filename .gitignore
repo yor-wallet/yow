@@ -16,3 +16,8 @@ next-env.d.ts
 android/app/build/
 /public/uploads/
 /storage/
+
+# Cloudflare (OpenNext) build output and local runtime state
+/.open-next
+/.wrangler
+.dev.vars

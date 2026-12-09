@@ -10,6 +10,7 @@ import { VariantImport } from '@/components/admin/VariantImport';
 import { VerifiedCatalogueForm } from '@/components/admin/VerifiedCatalogueForm';
 import { VisualPackImport } from '@/components/admin/VisualPackImport';
 import { VISUAL_PACKS, visualPackSummary } from '@/lib/admin/visual-pack-import';
+import { runsOnWorkers } from '@/lib/runtime';
 import { AdminPageHeader, Section } from '@/components/admin/ui';
 import { applyImportAction, applyVerifiedCatalogueAction, previewImportAction } from './actions';
 
@@ -26,7 +27,9 @@ export default async function ImportCataloguePage({ params }: Props) {
   setRequestLocale(locale);
   await requireAdmin('catalog:write', '/admin/products/import');
   const [t, format, gaps] = await Promise.all([getTranslations('admin'), getFormatter(), catalogueGaps()]);
-  const packs = await Promise.all(VISUAL_PACKS.map((p) => visualPackSummary(p.key)));
+  // The packs are read from disk and need an image library: neither exists inside a Cloudflare Worker.
+  const packsAvailable = !runsOnWorkers();
+  const packs = packsAvailable ? await Promise.all(VISUAL_PACKS.map((p) => visualPackSummary(p.key))) : [];
   const rules = ['drafts', 'noVariants', 'noPrices', 'idempotent'] as const;
 
   return (
@@ -44,13 +47,22 @@ export default async function ImportCataloguePage({ params }: Props) {
         </Section>
 
         <Section id="visual-packs" title={t('import.packs.title')} description={t('import.packs.text')}>
-          <ul className="flex flex-col gap-4">
-            {packs.map((p) => (
-              <li key={p.key}>
-                <VisualPackImport packKey={p.key} models={p.models} images={p.images} verifiedOn={p.verifiedOn} origin={p.origin} />
-              </li>
-            ))}
-          </ul>
+          {packsAvailable ? (
+            <ul className="flex flex-col gap-4">
+              {packs.map((p) => (
+                <li key={p.key}>
+                  <VisualPackImport packKey={p.key} models={p.models} images={p.images} verifiedOn={p.verifiedOn} origin={p.origin} />
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <div className="flex flex-col gap-2 text-sm text-muted" data-testid="visual-packs-unavailable">
+              <p>{t('import.packs.unavailable')}</p>
+              <code dir="ltr" className="w-fit max-w-full overflow-x-auto rounded-md bg-surface-2 px-2 py-1 text-xs text-text">
+                npm run catalogue:photos -- --bundled --system
+              </code>
+            </div>
+          )}
         </Section>
 
         <div className="grid gap-6 xl:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">

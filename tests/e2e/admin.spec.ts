@@ -3,6 +3,9 @@ import sharp from 'sharp';
 import { addMuscatAddress, createCheckoutProduct, createCustomer, createDraftProduct, createStaff, placeUnpaidOrder, signIn } from './fixtures';
 import { backButton, expectNoHorizontalOverflow, gotoReady, isDesktop, uniqueUser, useUniqueIp } from './helpers';
 
+/** Set when the suite runs against the Cloudflare Worker (OpenNext on workerd): no file system, no native image library. */
+const onCloudflare = process.env.E2E_TARGET === 'cloudflare';
+
 test.beforeEach(async ({ page }) => {
   await useUniqueIp(page);
 });
@@ -64,6 +67,7 @@ test.describe('admin access', () => {
   });
 
   test('the import screen offers the three photo packs: the owner one flagged "names to verify", the Samsung one "usage rights to confirm"', async ({ page }, testInfo) => {
+    test.skip(onCloudflare, 'Photo packs are read from disk: on Cloudflare Workers the screen says so instead (next test).');
     const staff = await createStaff(uniqueUser(testInfo), 'ADMIN');
     await signIn(page, staff.email, staff.password, '/admin');
     await gotoReady(page, '/en/admin/products/import');
@@ -78,6 +82,18 @@ test.describe('admin access', () => {
     await expect(samsung).toContainText('usage rights to confirm');
     await gotoReady(page, '/ar/admin/products/import');
     await expect(page.locator('[data-testid="visual-pack"][data-pack="samsung-official-2026-12"]')).toContainText('سامسونج جالاكسي');
+    await expectNoHorizontalOverflow(page);
+  });
+
+  test('on Cloudflare Workers the import screen says photo packs are imported from the command line', async ({ page }, testInfo) => {
+    test.skip(!onCloudflare, 'Cloudflare Workers only.');
+    const staff = await createStaff(uniqueUser(testInfo), 'ADMIN');
+    await signIn(page, staff.email, staff.password, '/admin');
+    await gotoReady(page, '/en/admin/products/import');
+    await expect(page.getByTestId('visual-packs-unavailable')).toContainText('imported from the command line');
+    await expect(page.getByTestId('visual-pack')).toHaveCount(0);
+    await gotoReady(page, '/ar/admin/products/import');
+    await expect(page.getByTestId('visual-packs-unavailable')).toContainText('سطر الأوامر');
     await expectNoHorizontalOverflow(page);
   });
 });
@@ -137,7 +153,13 @@ test.describe('catalogue', () => {
     await page.getByTestId('image-file').setInputFiles({ name: 'blue.png', mimeType: 'image/png', buffer: png });
     await page.locator('[name="alt.en"]').fill(`Blue test image ${tag}`);
     await page.getByTestId('image-upload').click();
-    await expect(page.getByTestId('image-item')).toHaveCount(1);
+    if (onCloudflare) {
+      // workerd has no image library: the upload says so and saves nothing, instead of calling a valid image unreadable.
+      await expect(page.getByText('Image processing is not available on this host yet').first()).toBeVisible();
+      await expect(page.getByTestId('image-item')).toHaveCount(0);
+    } else {
+      await expect(page.getByTestId('image-item')).toHaveCount(1);
+    }
 
     // Not visible to customers while it is a draft…
     const visitor = await browser.newContext();
@@ -153,9 +175,11 @@ test.describe('catalogue', () => {
     await expect(vp.getByTestId('product-title')).toHaveText(name);
     await expect(vp.getByTestId('product-price')).toContainText('129.500');
     await expect(vp.getByTestId('product-availability')).toContainText('In stock');
-    const image = vp.getByRole('img', { name: `Blue test image ${tag}` }).first();
-    await expect(image).toBeVisible();
-    expect(await image.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)).toBe(true);
+    if (!onCloudflare) {
+      const image = vp.getByRole('img', { name: `Blue test image ${tag}` }).first();
+      await expect(image).toBeVisible();
+      expect(await image.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)).toBe(true);
+    }
     await visitor.close();
 
     // The list finds it by SKU, and the list filter lives in the URL.

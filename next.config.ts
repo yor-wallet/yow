@@ -74,6 +74,8 @@ const nextConfig: NextConfig = {
     deviceSizes: [320, 375, 430, 640, 768, 1024, 1280, 1600, 1920, 2560],
     imageSizes: [32, 48, 64, 96, 128, 160, 200, 256, 384],
     minimumCacheTTL: 60 * 60 * 24 * 30,
+    // Declared on purpose: 75 is the default, 90 is the logo. The Cloudflare image handler refuses any other value.
+    qualities: [75, 90],
     remotePatterns: storageOrigins().map((origin) => {
       const u = new URL(origin);
       return { protocol: u.protocol.replace(':', '') as 'https' | 'http', hostname: u.hostname, pathname: '/storage/v1/object/public/**' };

@@ -1,4 +1,5 @@
 import { isBundledKey } from '@/lib/bundled-photo';
+import { runsOnWorkers } from '@/lib/runtime';
 import { buildKey, getStorage, sniffMime, type SniffedType } from '@/lib/storage';
 
 /**
@@ -73,6 +74,9 @@ export function sizedKey(key: string, width: number | null, ext: 'webp' | 'avif'
   return width ? `${base}-${width}.${ext}` : `${base}.${ext}`;
 }
 
+/** True when `storeOptimisedImage` failed because the host has no image library (Cloudflare Workers), not because the image is bad. */
+export const isImageUnavailable = (err: unknown): boolean => (err as { code?: unknown } | null)?.code === 'image_unavailable';
+
 /**
  * Optimise an image with sharp and store it in the PUBLIC bucket:
  *   <key>.webp (main, ≤ maxWidth) + <key>.avif + <key>-<w>.webp/.avif for each smaller width.
@@ -84,6 +88,8 @@ export async function storeOptimisedImage(
   prefix: string,
   opts: { maxWidth?: number; widths?: readonly number[] } = {},
 ): Promise<StoredImage> {
+  // workerd has no native image library: say so, rather than report a valid image as unreadable.
+  if (runsOnWorkers()) throw Object.assign(new Error('image_unavailable'), { code: 'image_unavailable' });
   const { default: sharp } = await import('sharp');
   const maxWidth = opts.maxWidth ?? 1600;
   let meta;

@@ -309,6 +309,7 @@
       "empty": "Ce fichier est vide.",
       "too_large": "Ce fichier est trop volumineux.",
       "bad_image": "Cette image n'a pas pu être lue.",
+      "image_unavailable": "Le traitement des images n'est pas encore disponible sur cet hébergement. L'image n'a pas été enregistrée.",
       "out_of_range": "Cette valeur est hors limites.",
       "date_invalid": "Saisissez une date valide.",
       "link_invalid": "Utilisez un chemin interne commençant par / ou une adresse https://.",
@@ -335,6 +336,7 @@
       "media_bad_type": "Ce type de fichier n’est pas autorisé.",
       "media_bad_lottie": "Ce fichier n’est pas une animation Lottie valide (JSON).",
       "media_bad_image": "Cette image est illisible.",
+      "media_image_unavailable": "Le traitement des images n'est pas encore disponible sur cet hébergement. L'image n'a pas été enregistrée.",
       "requested_docs_required": "Choisissez les documents à demander.",
       "account_not_found": "Aucun compte n'utilise cet e-mail.",
       "account_already_courier": "Ce compte est déjà relié à un livreur.",
@@ -628,6 +630,7 @@
     "packs": {
       "title": "Packs prêts à importer",
       "text": "Packs livrés avec le site : modèles, finitions, capacités et une photo studio par finition.",
+      "unavailable": "Sur cet hébergement, les lots de photos s'importent en ligne de commande. Rien n'est perdu : les produits et photos déjà importés restent en ligne.",
       "names": {
         "iphone-visuals-2026": "iPhone 13 à 18 — modèles et photos studio",
         "doom-photos-2026-11": "Photos du propriétaire — montres, AirPods, iPad, HUAWEI, HONOR, Galaxy, JBL",

@@ -8,6 +8,7 @@ import { logAudit } from '@/lib/audit';
 import { assertCan, AdminError, type Actor } from './actor';
 import { storeOptimisedImage } from './media';
 import { bundledPhotoKey } from '@/lib/bundled-photo';
+import { runsOnWorkers } from '@/lib/runtime';
 import type { ImportMeta } from './catalogue-import';
 import { capacityLabel, variantSku } from './catalogue-verified';
 import { CATEGORIES } from '@/prisma/seed-data';
@@ -118,6 +119,9 @@ async function ensureCategory(categorySlug: string): Promise<string> {
 const packDir = (key: VisualPackKey) => path.join(process.cwd(), 'data', 'catalogue', key);
 
 export async function loadVisualPack(key: VisualPackKey): Promise<VisualPack> {
+  if (runsOnWorkers()) {
+    throw new AdminError('validation', 'Photo packs are read from disk and cannot be imported on this host: run `npm run catalogue:photos -- --bundled --system` from the command line.');
+  }
   const raw = await fs.readFile(path.join(packDir(key), 'catalogue.json'), 'utf8');
   return packSchema.parse(JSON.parse(raw.replace(/^﻿/, '')));
 }

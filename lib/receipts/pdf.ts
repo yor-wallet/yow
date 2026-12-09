@@ -1,9 +1,8 @@
-import { promises as fs } from 'node:fs';
-import path from 'node:path';
 import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage } from 'pdf-lib';
 import { formatBaisa } from '@/lib/money';
 import { localize } from '@/lib/localized';
 import type { ReceiptData } from './data';
+import { readPublicAsset } from '@/lib/runtime';
 
 /**
  * PDF receipt (pdf-lib, A4). Standard fonts cannot shape Arabic, so the PDF is bilingual
@@ -11,7 +10,7 @@ import type { ReceiptData } from './data';
  * The official logo (light variant on its violet plate — the PDF page is white) is embedded.
  */
 
-const LOGO = 'public/brand/doom-logo-horizontal-light-640.png';
+const LOGO = 'brand/doom-logo-horizontal-light-640.png'; // in public/
 const NIGHT = rgb(16 / 255, 5 / 255, 46 / 255);
 const BLUE = rgb(8 / 255, 123 / 255, 255 / 255);
 const MUTED = rgb(0.38, 0.36, 0.48);
@@ -63,11 +62,7 @@ function muscatDate(d: Date, locale: 'en' | 'fr'): string {
 }
 
 async function loadLogo(): Promise<Uint8Array | null> {
-  try {
-    return await fs.readFile(path.join(process.cwd(), LOGO));
-  } catch {
-    return null;
-  }
+  return readPublicAsset(LOGO);
 }
 
 type Ctx = { page: PDFPage; font: PDFFont; bold: PDFFont; y: number; left: number; right: number };

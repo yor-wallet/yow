@@ -3,6 +3,8 @@
 Cible recommandée : **Vercel** (application Next.js) + **Supabase** (PostgreSQL managé + stockage
 privé). Toute plateforme Node 20+ avec PostgreSQL 15+ convient également.
 
+> **Hébergement alternatif** : Vercel ayant désactivé le site le 09/12/2026 (`451 DEPLOYMENT_DISABLED`), le même code se déploie sur **Cloudflare Workers** : voir `docs/DEPLOY-CLOUDFLARE.md`.
+
 ## 1. Base de données (Supabase ou PostgreSQL managé)
 1. Créer un projet Supabase, région la plus proche d'Oman (ex. `me-central-1` / Bahreïn si disponible).
 2. Récupérer :

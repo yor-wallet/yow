@@ -309,6 +309,7 @@
       "empty": "This file is empty.",
       "too_large": "This file is too large.",
       "bad_image": "This image could not be read.",
+      "image_unavailable": "Image processing is not available on this host yet. The image was not saved.",
       "out_of_range": "This value is out of range.",
       "date_invalid": "Enter a valid date.",
       "link_invalid": "Use an internal path starting with / or an https:// address.",
@@ -335,6 +336,7 @@
       "media_bad_type": "This file type is not allowed.",
       "media_bad_lottie": "This file is not a valid Lottie animation (JSON).",
       "media_bad_image": "This image could not be read.",
+      "media_image_unavailable": "Image processing is not available on this host yet. The image was not saved.",
       "requested_docs_required": "Choose the documents to request.",
       "account_not_found": "No account uses this e-mail.",
       "account_already_courier": "This account is already linked to a courier.",
@@ -628,6 +630,7 @@
     "packs": {
       "title": "Ready-made packs",
       "text": "Packs shipped with the site: models, finishes, capacities and one studio image per finish.",
+      "unavailable": "On this host, photo packs are imported from the command line. Nothing is lost: the products and photos already imported stay online.",
       "names": {
         "iphone-visuals-2026": "iPhone 13 to 18 — models and studio images",
         "doom-photos-2026-11": "Owner's photos — watches, AirPods, iPad, HUAWEI, HONOR, Galaxy, JBL",

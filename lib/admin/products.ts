@@ -9,7 +9,7 @@ import { mediaUrl } from '@/lib/storage';
 import { slugSchema, idSchema } from '@/lib/validation';
 import { ForbiddenError, NotFoundError, ValidationError, AdminError } from './actor';
 import { changedFields, defineMutation } from './mutation';
-import { deleteImageFamily, storeOptimisedImage } from './media';
+import { deleteImageFamily, isImageUnavailable, storeOptimisedImage } from './media';
 import { validateMedia } from './media';
 import { enumParam, parseTableQuery, type SearchParams } from './table';
 
@@ -328,8 +328,8 @@ export async function addProductImage(
       let stored;
       try {
         stored = await storeOptimisedImage(input.file, `products/${i.productId}`);
-      } catch {
-        throw new ValidationError({ file: ['bad_image'] });
+      } catch (err) {
+        throw new ValidationError({ file: [isImageUnavailable(err) ? 'image_unavailable' : 'bad_image'] });
       }
       const last = await tx.productImage.aggregate({ where: { productId: i.productId }, _max: { sort: true } });
       const image = await tx.productImage.create({

@@ -7,7 +7,7 @@ import { getStorage, mediaUrl } from '@/lib/storage';
 import { PLACEMENTS, resolveCampaignHref, type CampaignSlide, type CampaignTheme } from '@/lib/catalog/campaigns';
 import { assertCan, NotFoundError, ValidationError, type Actor } from './actor';
 import { changedFields, defineMutation } from './mutation';
-import { deleteImageFamily, storeOptimisedImage, storeRawMedia, validateMedia, type MediaKind } from './media';
+import { deleteImageFamily, isImageUnavailable, storeOptimisedImage, storeRawMedia, validateMedia, type MediaKind } from './media';
 import { enumParam, parseTableQuery, type SearchParams } from './table';
 import { zBool, zDateOpt, zIdList, zInt, zLink, zLocalized, zLocalizedOpt, zSlug, zText } from './zod';
 
@@ -130,8 +130,8 @@ export async function saveCampaign(
         let stored;
         try {
           stored = await storeOptimisedImage(buf, 'campaigns', desktop ? { maxWidth: 1920, widths: [960, 1280] } : { maxWidth: 828, widths: [480] });
-        } catch {
-          throw new ValidationError({ [field]: ['media_bad_image'] });
+        } catch (err) {
+          throw new ValidationError({ [field]: [isImageUnavailable(err) ? 'media_image_unavailable' : 'media_bad_image'] });
         }
         created.push(...stored.keys);
         media[desktop ? 'mediaKey' : 'mediaKeyMobile'] = stored.key;
@@ -147,8 +147,8 @@ export async function saveCampaign(
       let stored;
       try {
         stored = await storeOptimisedImage(files.poster, 'campaigns', { maxWidth: 1920, widths: [828] });
-      } catch {
-        throw new ValidationError({ poster: ['media_bad_image'] });
+      } catch (err) {
+        throw new ValidationError({ poster: [isImageUnavailable(err) ? 'media_image_unavailable' : 'media_bad_image'] });
       }
       created.push(...stored.keys);
       media.posterKey = stored.key;
