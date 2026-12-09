@@ -25,9 +25,16 @@
 	"placement": { "region": "aws:ap-south-1" },
 	// Database through Hyperdrive (connection pool + TLS to Supabase). The config "doom-supabase" was created with the query
 	// cache DISABLED: a shop must never serve a stock level or a wallet balance from a cache. lib/db.ts reads
-	// env.HYPERDRIVE.connectionString. For a local preview, set CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE
-	// to a local Postgres URL.
-	"hyperdrive": [{ "binding": "HYPERDRIVE", "id": "d3ebabc46342442fb6bb88746e5d5edb" }],
+	// env.HYPERDRIVE.connectionString. "localConnectionString" is used ONLY by local tools (wrangler dev, the OpenNext
+	// deploy step that reads the bindings, a Git-connected build); it is never uploaded and holds no secret. To preview
+	// against another local database, set CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE.
+	"hyperdrive": [
+		{
+			"binding": "HYPERDRIVE",
+			"id": "d3ebabc46342442fb6bb88746e5d5edb",
+			"localConnectionString": "postgresql://postgres:postgres@127.0.0.1:5432/doom"
+		}
+	],
 	"observability": { "enabled": true },
 	// Variables typed in the dashboard (Settings > Variables and secrets) survive a deploy. Without this, every
 	// `wrangler deploy` (a Git-connected build included) deletes the variables that are not listed below. Secrets are never deleted.
