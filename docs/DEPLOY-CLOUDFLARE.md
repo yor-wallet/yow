@@ -62,7 +62,7 @@ Déjà fixés par `wrangler.jsonc` : `STORAGE_DRIVER=supabase`, `NODE_ENV=produc
 Recommandé : **Hyperdrive** (pooling et poignée de main TLS faits près de la base ; recommandé par Cloudflare pour Supabase).
 
 1. Supabase → Project Settings → Database → **Direct connection** (la chaîne avec le mot de passe).
-2. Cloudflare → Stockage et bases de données → **Hyperdrive** → *Créer une configuration* → coller la chaîne → **désactiver le cache des requêtes** (`--caching-disabled` en ligne de commande, la méthode documentée par Cloudflare ; si le tableau de bord n'offre pas ce réglage, le dire à Claude, qui crée la configuration avec un jeton autorisé à modifier Hyperdrive). **Obligatoire pour une boutique** : le cache par défaut resservirait pendant une minute des stocks, des prix ou un solde de portefeuille périmés, et ne s'invalide pas à l'écriture. Contrôle : `wrangler hyperdrive get <identifiant>` doit montrer le cache désactivé.
+2. Cloudflare → Stockage et bases de données → **Hyperdrive** → *Créer une configuration* → coller la chaîne → **désactiver le cache des requêtes** (`--caching-disabled` en ligne de commande, ou `caching` dans l'API : Cloudflare ne documente pas ce réglage dans le tableau de bord, qui ne propose que la taille du pool. Sans ordinateur, c'est donc Claude qui crée la configuration, avec un jeton autorisé à modifier Hyperdrive). **Obligatoire pour une boutique** : le cache par défaut resservirait pendant une minute des stocks, des prix ou un solde de portefeuille périmés, et ne s'invalide pas à l'écriture. Contrôle : `wrangler hyperdrive get <identifiant>` doit montrer le cache désactivé.
 3. Donner l'**identifiant** de la configuration (pas un secret) : il s'ajoute à `wrangler.jsonc` :
 
    ```jsonc
@@ -89,7 +89,7 @@ Puis : noter l'adresse `https://doom.<sous-domaine>.workers.dev` (`GET /accounts
 Le propriétaire fait tout dans son tableau de bord ; aucun secret ne passe par Claude, et Cloudflare crée lui-même le jeton de déploiement.
 
 1. **Plan** : Workers Paid (§1).
-2. **Base** : Hyperdrive sans cache de requêtes (§5). Sans Hyperdrive : le secret `DATABASE_URL` (§4), avec la réserve du dernier paragraphe du §5.
+2. **Base** : Hyperdrive sans cache de requêtes (§5). **Cette étape n'existe que par la ligne de commande ou l'API** : la voie B ne dispense donc ni d'un jeton (avec « Hyperdrive : Modifier ») ni d'un ordinateur pour elle. Sans Hyperdrive : le secret `DATABASE_URL` (§4), avec la réserve du dernier paragraphe du §5 (très probablement refusé par `workerd` : Supabase signe avec sa propre autorité de certification).
 3. **Créer le Worker** : Workers & Pages → Créer → *Importer un dépôt* → autoriser l'application GitHub de Cloudflare sur `yor-wallet/yow`, puis :
    - nom du Worker : **`doom`**. Il doit être identique au champ `name` de `wrangler.jsonc`, sinon le build s'arrête avec « The name in your Wrangler configuration file … must match the name of your Worker » ;
    - branche : `claude/doom-ecommerce-platform-nmtfab` (la branche proposée par défaut, `main`, ne contient pas ce code) ;
