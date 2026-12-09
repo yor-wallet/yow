@@ -118,6 +118,19 @@ describe('supabase storage driver', () => {
     expect(supabaseAuthHeaders('eyJhbGciOi.x.y')).toEqual({ Authorization: 'Bearer eyJhbGciOi.x.y', apikey: 'eyJhbGciOi.x.y' });
   });
 
+  it('builds public links without the service key, but refuses every authenticated call without it', async () => {
+    const noKey = { SUPABASE_URL: 'https://example.supabase.co/' } as unknown as NodeJS.ProcessEnv;
+    const d = new SupabaseStorageDriver(noKey);
+    expect(d.publicUrl('catalog/a.webp')).toBe('https://example.supabase.co/storage/v1/object/public/public/catalog/a.webp');
+    stub(new Response('{}', { status: 200 }));
+    await expect(d.put('private', 'kyc/u1/a.bin', Buffer.from('x'))).rejects.toThrow(/SUPABASE_SERVICE_ROLE_KEY/);
+    await expect(d.get('private', 'kyc/a.bin')).rejects.toThrow(/SUPABASE_SERVICE_ROLE_KEY/);
+    await expect(d.delete('private', 'kyc/a.bin')).rejects.toThrow(/SUPABASE_SERVICE_ROLE_KEY/);
+    await expect(d.list('private', 'kyc')).rejects.toThrow(/SUPABASE_SERVICE_ROLE_KEY/);
+    expect(calls).toHaveLength(0); // nothing was sent to Supabase without credentials
+    expect(() => new SupabaseStorageDriver({} as unknown as NodeJS.ProcessEnv)).toThrow(/SUPABASE_URL/);
+  });
+
   it('uploads to the private bucket with the key on the apikey header', async () => {
     stub(new Response('{}', { status: 200 }));
     await new SupabaseStorageDriver(env('sb_secret_abc')).put('private', 'kyc/u1/a.bin', Buffer.from('x'), { contentType: 'application/octet-stream' });

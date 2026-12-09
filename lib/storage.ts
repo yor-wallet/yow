@@ -240,15 +240,17 @@ async function isNotFound(res: Response): Promise<boolean> {
 export class SupabaseStorageDriver implements StorageDriver {
   readonly name = 'supabase';
   private readonly url: string;
-  private readonly serviceKey: string;
+  private readonly serviceKey: string | undefined;
   private readonly buckets: Record<Bucket, string>;
 
   constructor(env: NodeJS.ProcessEnv = process.env) {
-    if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) {
-      throw new Error('STORAGE_DRIVER=supabase requires SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY');
+    // Public links (publicUrl) are built from the URL alone, so a catalogue page renders without the
+    // service key. The key is demanded only where it is used: headers(), i.e. every read, write, delete, list.
+    if (!env.SUPABASE_URL) {
+      throw new Error('STORAGE_DRIVER=supabase requires SUPABASE_URL (and SUPABASE_SERVICE_ROLE_KEY to read or write files)');
     }
     this.url = env.SUPABASE_URL.replace(/\/+$/, '');
-    this.serviceKey = env.SUPABASE_SERVICE_ROLE_KEY;
+    this.serviceKey = env.SUPABASE_SERVICE_ROLE_KEY || undefined;
     this.buckets = { public: env.SUPABASE_PUBLIC_BUCKET || 'public', private: env.SUPABASE_PRIVATE_BUCKET || 'private' };
   }
 
@@ -258,6 +260,9 @@ export class SupabaseStorageDriver implements StorageDriver {
   }
 
   private headers(extra: Record<string, string> = {}) {
+    if (!this.serviceKey) {
+      throw new Error('STORAGE_DRIVER=supabase requires SUPABASE_SERVICE_ROLE_KEY to read, write or delete files');
+    }
     return { ...supabaseAuthHeaders(this.serviceKey), ...extra };
   }
 
