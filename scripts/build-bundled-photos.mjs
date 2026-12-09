@@ -3,13 +3,16 @@
  * the 480 px WebP/AVIF siblings that <ShopImage> asks for. Product photos then ship with the application and
  * are served from the site's own domain (see lib/bundled-photo.ts). Source photos are only cropped / resized.
  *
- *   node scripts/build-bundled-photos.mjs
+ *   node scripts/build-bundled-photos.mjs                           # every pack
+ *   node scripts/build-bundled-photos.mjs samsung-official-2026-12  # only the named pack(s)
  */
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import sharp from 'sharp';
 
-const PACKS = ['iphone-visuals-2026', 'doom-photos-2026-11'];
+const ALL_PACKS = ['iphone-visuals-2026', 'doom-photos-2026-11', 'samsung-official-2026-12'];
+const named = process.argv.slice(2);
+const PACKS = named.length ? ALL_PACKS.filter((p) => named.includes(p)) : ALL_PACKS;
 const out = path.resolve('public/photos');
 let count = 0;
 

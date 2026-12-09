@@ -63,7 +63,7 @@ test.describe('admin access', () => {
     await expectNoHorizontalOverflow(page);
   });
 
-  test('the import screen offers both photo packs, the owner one flagged "names to verify"', async ({ page }, testInfo) => {
+  test('the import screen offers the three photo packs: the owner one flagged "names to verify", the Samsung one "usage rights to confirm"', async ({ page }, testInfo) => {
     const staff = await createStaff(uniqueUser(testInfo), 'ADMIN');
     await signIn(page, staff.email, staff.password, '/admin');
     await gotoReady(page, '/en/admin/products/import');
@@ -72,7 +72,12 @@ test.describe('admin access', () => {
     await expect(owner).toContainText("Owner's photos");
     await expect(owner).toContainText('17 models · 19 photos');
     await expect(owner).toContainText('names to verify');
+    const samsung = page.locator('[data-testid="visual-pack"][data-pack="samsung-official-2026-12"]');
+    await expect(samsung).toContainText('Samsung Galaxy S23 to S26');
+    await expect(samsung).toContainText('15 models · 55 official images');
+    await expect(samsung).toContainText('usage rights to confirm');
     await gotoReady(page, '/ar/admin/products/import');
+    await expect(page.locator('[data-testid="visual-pack"][data-pack="samsung-official-2026-12"]')).toContainText('سامسونج جالاكسي');
     await expectNoHorizontalOverflow(page);
   });
 });

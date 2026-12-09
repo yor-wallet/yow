@@ -80,14 +80,15 @@ type PackDef = {
   /** Defaults for models that do not name their own brand / category. */
   brand: { slug: string; name: string } | null;
   categorySlug: string | null;
-  /** Who checked the finishes: the pack's author, or the owner who supplied the photos. */
-  origin: 'author' | 'owner';
+  /** Who stands behind the finishes: the pack's author, the owner who supplied the photos, or the manufacturer (its own product page and images). */
+  origin: 'author' | 'owner' | 'manufacturer';
 };
 
 /** Packs available to the admin import screen (key = folder under data/catalogue). */
 export const VISUAL_PACKS = [
   { key: 'iphone-visuals-2026', brand: { slug: 'apple', name: 'Apple' }, categorySlug: 'smartphones-apple', origin: 'author' },
   { key: 'doom-photos-2026-11', brand: null, categorySlug: null, origin: 'owner' },
+  { key: 'samsung-official-2026-12', brand: { slug: 'samsung', name: 'Samsung' }, categorySlug: 'smartphones-samsung', origin: 'manufacturer' },
 ] as const satisfies readonly PackDef[];
 export type VisualPackKey = (typeof VISUAL_PACKS)[number]['key'];
 
@@ -121,7 +122,7 @@ export async function loadVisualPack(key: VisualPackKey): Promise<VisualPack> {
   return packSchema.parse(JSON.parse(raw.replace(/^﻿/, '')));
 }
 
-export async function visualPackSummary(key: VisualPackKey): Promise<{ key: VisualPackKey; models: number; images: number; verifiedOn: string; origin: 'author' | 'owner' }> {
+export async function visualPackSummary(key: VisualPackKey): Promise<{ key: VisualPackKey; models: number; images: number; verifiedOn: string; origin: PackDef['origin'] }> {
   const pack = await loadVisualPack(key);
   const origin = VISUAL_PACKS.find((p) => p.key === key)!.origin;
   return { key, models: pack.models.length, images: pack.models.reduce((n, m) => n + m.variants.length, 0), verifiedOn: pack.verified_on, origin };
@@ -228,7 +229,12 @@ export async function importVisualPackModel(actor: Actor | null | undefined, key
   const brand = await prisma.brand.upsert({ where: { slug: brandDef.slug }, update: {}, create: { slug: brandDef.slug, name: brandDef.name }, select: { id: true } });
 
   const productSlug = `${brandDef.slug}-${model.id}`;
-  const checkedBy = def.origin === 'owner' ? `supplied by the owner on ${pack.verified_on}; names not checked by us` : `checked by its author on ${pack.verified_on}`;
+  const checkedBy =
+    def.origin === 'owner'
+      ? `supplied by the owner on ${pack.verified_on}; names not checked by us`
+      : def.origin === 'manufacturer'
+        ? `the manufacturer's own product page and images, read on ${pack.verified_on}; commercial-use rights still to be confirmed by the owner`
+        : `checked by its author on ${pack.verified_on}`;
   const meta: ImportMeta = {
     batch: key,
     externalId: model.id,

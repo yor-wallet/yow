@@ -25,7 +25,7 @@ export function VisualPackImport({
   models: number;
   images: number;
   verifiedOn: string;
-  origin: 'author' | 'owner';
+  origin: 'author' | 'owner' | 'manufacturer';
 }) {
   const t = useTranslations('admin.import.packs');
   const router = useRouter();
@@ -55,7 +55,7 @@ export function VisualPackImport({
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="font-semibold">{t(`names.${packKey}`)}</p>
-          <p className="text-sm text-muted">{t(origin === 'owner' ? 'summaryOwner' : 'summary', { models, images, date: verifiedOn })}</p>
+          <p className="text-sm text-muted">{t(origin === 'owner' ? 'summaryOwner' : origin === 'manufacturer' ? 'summaryManufacturer' : 'summary', { models, images, date: verifiedOn })}</p>
         </div>
         <Button type="button" variant="primary" size="sm" onClick={run} loading={running} disabled={running} leadingIcon={<ImageDown size={18} aria-hidden="true" />} data-testid="visual-pack-start">
           {t('start')}

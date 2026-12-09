@@ -1,0 +1,425 @@
+{
+  "title": "DOOM — Images officielles Samsung (samsung.com/ae)",
+  "verified_on": "2026-12-09",
+  "sources": {
+    "models_and_colors": "https://www.samsung.com/ae/smartphones/"
+  },
+  "image_format": {
+    "webp": {
+      "max_width": 1000,
+      "note": "Images officielles du fabricant : recadrage sur le produit et fond blanc uniquement (aucune retouche, jamais agrandies)."
+    }
+  },
+  "models": [
+    {
+      "id": "galaxy-s23",
+      "name": "Galaxy S23",
+      "year": 2023,
+      "storage_fr": [],
+      "to_verify": "Images officielles Samsung (samsung.com/ae), une par finition vendue ; capacités, prix et stock à saisir. Droits d'usage commercial à confirmer.",
+      "variants": [
+        {
+          "id": "galaxy-s23-lavender",
+          "color_en": "Lavender",
+          "webp": "images/webp/galaxy-s23/galaxy-s23-lavender.webp"
+        },
+        {
+          "id": "galaxy-s23-cream",
+          "color_en": "Cream",
+          "webp": "images/webp/galaxy-s23/galaxy-s23-cream.webp"
+        },
+        {
+          "id": "galaxy-s23-green",
+          "color_en": "Green",
+          "webp": "images/webp/galaxy-s23/galaxy-s23-green.webp"
+        },
+        {
+          "id": "galaxy-s23-phantom-black",
+          "color_en": "Phantom Black",
+          "webp": "images/webp/galaxy-s23/galaxy-s23-phantom-black.webp"
+        }
+      ]
+    },
+    {
+      "id": "galaxy-s23plus",
+      "name": "Galaxy S23+",
+      "year": 2023,
+      "storage_fr": [],
+      "to_verify": "Images officielles Samsung (samsung.com/ae), une par finition vendue ; capacités, prix et stock à saisir. Droits d'usage commercial à confirmer.",
+      "variants": [
+        {
+          "id": "galaxy-s23plus-lavender",
+          "color_en": "Lavender",
+          "webp": "images/webp/galaxy-s23plus/galaxy-s23plus-lavender.webp"
+        },
+        {
+          "id": "galaxy-s23plus-cream",
+          "color_en": "Cream",
+          "webp": "images/webp/galaxy-s23plus/galaxy-s23plus-cream.webp"
+        },
+        {
+          "id": "galaxy-s23plus-green",
+          "color_en": "Green",
+          "webp": "images/webp/galaxy-s23plus/galaxy-s23plus-green.webp"
+        },
+        {
+          "id": "galaxy-s23plus-phantom-black",
+          "color_en": "Phantom Black",
+          "webp": "images/webp/galaxy-s23plus/galaxy-s23plus-phantom-black.webp"
+        }
+      ]
+    },
+    {
+      "id": "galaxy-s23-ultra",
+      "name": "Galaxy S23 Ultra",
+      "year": 2023,
+      "storage_fr": [],
+      "to_verify": "Images officielles Samsung (samsung.com/ae), une par finition vendue ; capacités, prix et stock à saisir. Droits d'usage commercial à confirmer.",
+      "variants": [
+        {
+          "id": "galaxy-s23-ultra-lavender",
+          "color_en": "Lavender",
+          "webp": "images/webp/galaxy-s23-ultra/galaxy-s23-ultra-lavender.webp"
+        },
+        {
+          "id": "galaxy-s23-ultra-cream",
+          "color_en": "Cream",
+          "webp": "images/webp/galaxy-s23-ultra/galaxy-s23-ultra-cream.webp"
+        },
+        {
+          "id": "galaxy-s23-ultra-green",
+          "color_en": "Green",
+          "webp": "images/webp/galaxy-s23-ultra/galaxy-s23-ultra-green.webp"
+        },
+        {
+          "id": "galaxy-s23-ultra-phantom-black",
+          "color_en": "Phantom Black",
+          "webp": "images/webp/galaxy-s23-ultra/galaxy-s23-ultra-phantom-black.webp"
+        }
+      ]
+    },
+    {
+      "id": "galaxy-s24",
+      "name": "Galaxy S24",
+      "year": 2024,
+      "storage_fr": [],
+      "to_verify": "Images officielles Samsung (samsung.com/ae), une par finition vendue ; capacités, prix et stock à saisir. Droits d'usage commercial à confirmer.",
+      "variants": [
+        {
+          "id": "galaxy-s24-marble-gray",
+          "color_en": "Marble Gray",
+          "webp": "images/webp/galaxy-s24/galaxy-s24-marble-gray.webp"
+        },
+        {
+          "id": "galaxy-s24-onyx-black",
+          "color_en": "Onyx Black",
+          "webp": "images/webp/galaxy-s24/galaxy-s24-onyx-black.webp"
+        },
+        {
+          "id": "galaxy-s24-cobalt-violet",
+          "color_en": "Cobalt Violet",
+          "webp": "images/webp/galaxy-s24/galaxy-s24-cobalt-violet.webp"
+        },
+        {
+          "id": "galaxy-s24-amber-yellow",
+          "color_en": "Amber Yellow",
+          "webp": "images/webp/galaxy-s24/galaxy-s24-amber-yellow.webp"
+        }
+      ]
+    },
+    {
+      "id": "galaxy-s24plus",
+      "name": "Galaxy S24+",
+      "year": 2024,
+      "storage_fr": [],
+      "to_verify": "Images officielles Samsung (samsung.com/ae), une par finition vendue ; capacités, prix et stock à saisir. Droits d'usage commercial à confirmer.",
+      "variants": [
+        {
+          "id": "galaxy-s24plus-marble-gray",
+          "color_en": "Marble Gray",
+          "webp": "images/webp/galaxy-s24plus/galaxy-s24plus-marble-gray.webp"
+        },
+        {
+          "id": "galaxy-s24plus-onyx-black",
+          "color_en": "Onyx Black",
+          "webp": "images/webp/galaxy-s24plus/galaxy-s24plus-onyx-black.webp"
+        },
+        {
+          "id": "galaxy-s24plus-cobalt-violet",
+          "color_en": "Cobalt Violet",
+          "webp": "images/webp/galaxy-s24plus/galaxy-s24plus-cobalt-violet.webp"
+        },
+        {
+          "id": "galaxy-s24plus-amber-yellow",
+          "color_en": "Amber Yellow",
+          "webp": "images/webp/galaxy-s24plus/galaxy-s24plus-amber-yellow.webp"
+        }
+      ]
+    },
+    {
+      "id": "galaxy-s24-ultra",
+      "name": "Galaxy S24 Ultra",
+      "year": 2024,
+      "storage_fr": [],
+      "to_verify": "Images officielles Samsung (samsung.com/ae), une par finition vendue ; capacités, prix et stock à saisir. Droits d'usage commercial à confirmer.",
+      "variants": [
+        {
+          "id": "galaxy-s24-ultra-titanium-black",
+          "color_en": "Titanium Black",
+          "webp": "images/webp/galaxy-s24-ultra/galaxy-s24-ultra-titanium-black.webp"
+        },
+        {
+          "id": "galaxy-s24-ultra-titanium-gray",
+          "color_en": "Titanium Gray",
+          "webp": "images/webp/galaxy-s24-ultra/galaxy-s24-ultra-titanium-gray.webp"
+        },
+        {
+          "id": "galaxy-s24-ultra-titanium-violet",
+          "color_en": "Titanium Violet",
+          "webp": "images/webp/galaxy-s24-ultra/galaxy-s24-ultra-titanium-violet.webp"
+        },
+        {
+          "id": "galaxy-s24-ultra-titanium-yellow",
+          "color_en": "Titanium Yellow",
+          "webp": "images/webp/galaxy-s24-ultra/galaxy-s24-ultra-titanium-yellow.webp"
+        }
+      ]
+    },
+    {
+      "id": "galaxy-s25",
+      "name": "Galaxy S25",
+      "year": 2025,
+      "storage_fr": [],
+      "to_verify": "Images officielles Samsung (samsung.com/ae), une par finition vendue ; capacités, prix et stock à saisir. Droits d'usage commercial à confirmer.",
+      "variants": [
+        {
+          "id": "galaxy-s25-navy",
+          "color_en": "Navy",
+          "webp": "images/webp/galaxy-s25/galaxy-s25-navy.webp"
+        },
+        {
+          "id": "galaxy-s25-icy-blue",
+          "color_en": "Icy Blue",
+          "webp": "images/webp/galaxy-s25/galaxy-s25-icy-blue.webp"
+        },
+        {
+          "id": "galaxy-s25-mint",
+          "color_en": "Mint",
+          "webp": "images/webp/galaxy-s25/galaxy-s25-mint.webp"
+        },
+        {
+          "id": "galaxy-s25-silver-shadow",
+          "color_en": "Silver Shadow",
+          "webp": "images/webp/galaxy-s25/galaxy-s25-silver-shadow.webp"
+        }
+      ]
+    },
+    {
+      "id": "galaxy-s25plus",
+      "name": "Galaxy S25+",
+      "year": 2025,
+      "storage_fr": [],
+      "to_verify": "Images officielles Samsung (samsung.com/ae), une par finition vendue ; capacités, prix et stock à saisir. Droits d'usage commercial à confirmer.",
+      "variants": [
+        {
+          "id": "galaxy-s25plus-navy",
+          "color_en": "Navy",
+          "webp": "images/webp/galaxy-s25plus/galaxy-s25plus-navy.webp"
+        },
+        {
+          "id": "galaxy-s25plus-icy-blue",
+          "color_en": "Icy Blue",
+          "webp": "images/webp/galaxy-s25plus/galaxy-s25plus-icy-blue.webp"
+        },
+        {
+          "id": "galaxy-s25plus-mint",
+          "color_en": "Mint",
+          "webp": "images/webp/galaxy-s25plus/galaxy-s25plus-mint.webp"
+        },
+        {
+          "id": "galaxy-s25plus-silver-shadow",
+          "color_en": "Silver Shadow",
+          "webp": "images/webp/galaxy-s25plus/galaxy-s25plus-silver-shadow.webp"
+        }
+      ]
+    },
+    {
+      "id": "galaxy-s25-ultra",
+      "name": "Galaxy S25 Ultra",
+      "year": 2025,
+      "storage_fr": [],
+      "to_verify": "Images officielles Samsung (samsung.com/ae), une par finition vendue ; capacités, prix et stock à saisir. Droits d'usage commercial à confirmer.",
+      "variants": [
+        {
+          "id": "galaxy-s25-ultra-titanium-black",
+          "color_en": "Titanium Black",
+          "webp": "images/webp/galaxy-s25-ultra/galaxy-s25-ultra-titanium-black.webp"
+        },
+        {
+          "id": "galaxy-s25-ultra-titanium-white-silver",
+          "color_en": "Titanium White Silver",
+          "webp": "images/webp/galaxy-s25-ultra/galaxy-s25-ultra-titanium-white-silver.webp"
+        },
+        {
+          "id": "galaxy-s25-ultra-titanium-gray",
+          "color_en": "Titanium Gray",
+          "webp": "images/webp/galaxy-s25-ultra/galaxy-s25-ultra-titanium-gray.webp"
+        }
+      ]
+    },
+    {
+      "id": "galaxy-s26",
+      "name": "Galaxy S26",
+      "year": 2026,
+      "storage_fr": [],
+      "to_verify": "Images officielles Samsung (samsung.com/ae), une par finition vendue ; capacités, prix et stock à saisir. Droits d'usage commercial à confirmer.",
+      "variants": [
+        {
+          "id": "galaxy-s26-sky-blue",
+          "color_en": "Sky Blue",
+          "webp": "images/webp/galaxy-s26/galaxy-s26-sky-blue.webp"
+        },
+        {
+          "id": "galaxy-s26-black",
+          "color_en": "Black",
+          "webp": "images/webp/galaxy-s26/galaxy-s26-black.webp"
+        },
+        {
+          "id": "galaxy-s26-cobalt-violet",
+          "color_en": "Cobalt Violet",
+          "webp": "images/webp/galaxy-s26/galaxy-s26-cobalt-violet.webp"
+        },
+        {
+          "id": "galaxy-s26-white",
+          "color_en": "White",
+          "webp": "images/webp/galaxy-s26/galaxy-s26-white.webp"
+        }
+      ]
+    },
+    {
+      "id": "galaxy-s26plus",
+      "name": "Galaxy S26+",
+      "year": 2026,
+      "storage_fr": [],
+      "to_verify": "Images officielles Samsung (samsung.com/ae), une par finition vendue ; capacités, prix et stock à saisir. Droits d'usage commercial à confirmer.",
+      "variants": [
+        {
+          "id": "galaxy-s26plus-sky-blue",
+          "color_en": "Sky Blue",
+          "webp": "images/webp/galaxy-s26plus/galaxy-s26plus-sky-blue.webp"
+        },
+        {
+          "id": "galaxy-s26plus-black",
+          "color_en": "Black",
+          "webp": "images/webp/galaxy-s26plus/galaxy-s26plus-black.webp"
+        },
+        {
+          "id": "galaxy-s26plus-cobalt-violet",
+          "color_en": "Cobalt Violet",
+          "webp": "images/webp/galaxy-s26plus/galaxy-s26plus-cobalt-violet.webp"
+        },
+        {
+          "id": "galaxy-s26plus-white",
+          "color_en": "White",
+          "webp": "images/webp/galaxy-s26plus/galaxy-s26plus-white.webp"
+        }
+      ]
+    },
+    {
+      "id": "galaxy-s26-ultra",
+      "name": "Galaxy S26 Ultra",
+      "year": 2026,
+      "storage_fr": [],
+      "to_verify": "Images officielles Samsung (samsung.com/ae), une par finition vendue ; capacités, prix et stock à saisir. Droits d'usage commercial à confirmer.",
+      "variants": [
+        {
+          "id": "galaxy-s26-ultra-sky-blue",
+          "color_en": "Sky Blue",
+          "webp": "images/webp/galaxy-s26-ultra/galaxy-s26-ultra-sky-blue.webp"
+        },
+        {
+          "id": "galaxy-s26-ultra-black",
+          "color_en": "Black",
+          "webp": "images/webp/galaxy-s26-ultra/galaxy-s26-ultra-black.webp"
+        },
+        {
+          "id": "galaxy-s26-ultra-white",
+          "color_en": "White",
+          "webp": "images/webp/galaxy-s26-ultra/galaxy-s26-ultra-white.webp"
+        }
+      ]
+    },
+    {
+      "id": "galaxy-z-fold5",
+      "name": "Galaxy Z Fold5",
+      "year": 2023,
+      "storage_fr": [],
+      "to_verify": "Images officielles Samsung (samsung.com/ae), une par finition vendue ; capacités, prix et stock à saisir. Droits d'usage commercial à confirmer.",
+      "variants": [
+        {
+          "id": "galaxy-z-fold5-icy-blue",
+          "color_en": "Icy Blue",
+          "webp": "images/webp/galaxy-z-fold5/galaxy-z-fold5-icy-blue.webp"
+        },
+        {
+          "id": "galaxy-z-fold5-cream",
+          "color_en": "Cream",
+          "webp": "images/webp/galaxy-z-fold5/galaxy-z-fold5-cream.webp"
+        },
+        {
+          "id": "galaxy-z-fold5-phantom-black",
+          "color_en": "Phantom Black",
+          "webp": "images/webp/galaxy-z-fold5/galaxy-z-fold5-phantom-black.webp"
+        }
+      ]
+    },
+    {
+      "id": "galaxy-z-fold6",
+      "name": "Galaxy Z Fold6",
+      "year": 2024,
+      "storage_fr": [],
+      "to_verify": "Images officielles Samsung (samsung.com/ae), une par finition vendue ; capacités, prix et stock à saisir. Droits d'usage commercial à confirmer.",
+      "variants": [
+        {
+          "id": "galaxy-z-fold6-navy",
+          "color_en": "Navy",
+          "webp": "images/webp/galaxy-z-fold6/galaxy-z-fold6-navy.webp"
+        },
+        {
+          "id": "galaxy-z-fold6-pink",
+          "color_en": "Pink",
+          "webp": "images/webp/galaxy-z-fold6/galaxy-z-fold6-pink.webp"
+        },
+        {
+          "id": "galaxy-z-fold6-silver-shadow",
+          "color_en": "Silver Shadow",
+          "webp": "images/webp/galaxy-z-fold6/galaxy-z-fold6-silver-shadow.webp"
+        }
+      ]
+    },
+    {
+      "id": "galaxy-z-fold7",
+      "name": "Galaxy Z Fold7",
+      "year": 2025,
+      "storage_fr": [],
+      "to_verify": "Images officielles Samsung (samsung.com/ae), une par finition vendue ; capacités, prix et stock à saisir. Droits d'usage commercial à confirmer.",
+      "variants": [
+        {
+          "id": "galaxy-z-fold7-blue-shadow",
+          "color_en": "Blue Shadow",
+          "webp": "images/webp/galaxy-z-fold7/galaxy-z-fold7-blue-shadow.webp"
+        },
+        {
+          "id": "galaxy-z-fold7-jet-black",
+          "color_en": "Jet Black",
+          "webp": "images/webp/galaxy-z-fold7/galaxy-z-fold7-jet-black.webp"
+        },
+        {
+          "id": "galaxy-z-fold7-silver-shadow",
+          "color_en": "Silver Shadow",
+          "webp": "images/webp/galaxy-z-fold7/galaxy-z-fold7-silver-shadow.webp"
+        }
+      ]
+    }
+  ]
+}

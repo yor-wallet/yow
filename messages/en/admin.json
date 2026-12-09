@@ -630,10 +630,12 @@
       "text": "Packs shipped with the site: models, finishes, capacities and one studio image per finish.",
       "names": {
         "iphone-visuals-2026": "iPhone 13 to 18 — models and studio images",
-        "doom-photos-2026-11": "Owner's photos — watches, AirPods, iPad, HUAWEI, HONOR, Galaxy, JBL"
+        "doom-photos-2026-11": "Owner's photos — watches, AirPods, iPad, HUAWEI, HONOR, Galaxy, JBL",
+        "samsung-official-2026-12": "Samsung Galaxy S23 to S26 and Z Fold — official images, one per finish"
       },
       "summary": "{models} models · {images} images · checked by the pack author on {date}",
       "summaryOwner": "{models} models · {images} photos · supplied by the owner on {date} (names to verify)",
+      "summaryManufacturer": "{models} models · {images} official images · from the manufacturer's site on {date} (usage rights to confirm)",
       "start": "Import this pack",
       "running": "Importing… {done} of {total} ({model})",
       "done": "Pack imported: {variants} variants and {images} images added. Everything is a draft without price or stock.",
