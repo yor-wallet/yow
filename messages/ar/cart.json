@@ -14,7 +14,7 @@
     "unit": "{price} للقطعة",
     "state": {
       "qty_reduced": "المتاح {count} فقط — تم تعديل الكمية.",
-      "out_of_stock": "نفدت الكمية",
+      "out_of_stock": "نفد المخزون",
       "unavailable": "لم يعد متاحًا"
     }
   },

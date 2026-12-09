@@ -66,7 +66,7 @@
     "flexFrom": "أو {amount} شهريًا مع FLEX",
     "inStock": "متوفر",
     "lowStock": "بقيت كمية قليلة",
-    "outOfStock": "نفدت الكمية",
+    "outOfStock": "نفد المخزون",
     "unavailable": "غير متاح",
     "new": "جديد",
     "promoPercent": "-{value}%",
@@ -75,7 +75,7 @@
     "quickAddNamed": "أضف {name} إلى السلة",
     "chooseOptions": "الخيارات",
     "chooseOptionsNamed": "اختر خيارات {name}",
-    "added": "أُضيف إلى السلة",
+    "added": "تمت إضافة المنتج إلى السلة",
     "addedText": "{name}",
     "viewCart": "عرض السلة",
     "favoriteAdd": "أضف إلى المفضلة",
@@ -160,7 +160,7 @@
     "compareLimit": "يمكنك مقارنة 4 منتجات كحد أقصى. أزل أحدها أولًا.",
     "notFound": "هذا المنتج لم يعد متاحًا.",
     "unavailable": "لا يمكن طلب هذا المنتج حاليًا.",
-    "outOfStock": "نفدت الكمية.",
+    "outOfStock": "نفد المخزون.",
     "invalidQty": "الكمية غير صالحة.",
     "rateLimited": "طلبات كثيرة جدًا. يُرجى الانتظار قليلًا."
   }

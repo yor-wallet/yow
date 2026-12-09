@@ -26,7 +26,7 @@
   "availability": {
     "in_stock": "متوفر",
     "low_stock": "{count, plural, one {بقيت قطعة واحدة} two {بقيت قطعتان} few {بقيت # قطع} many {بقيت # قطعة} other {بقيت # قطعة}}",
-    "out_of_stock": "نفدت الكمية",
+    "out_of_stock": "نفد المخزون",
     "unavailable": "غير متاح"
   },
   "price": {
@@ -42,7 +42,7 @@
   "addToCart": "أضف إلى السلة",
   "buyNow": "اشترِ الآن",
   "adding": "جارٍ الإضافة…",
-  "added": "أُضيف إلى السلة",
+  "added": "تمت إضافة المنتج إلى السلة",
   "viewCart": "عرض السلة",
   "share": {
     "label": "مشاركة",
@@ -152,7 +152,7 @@
   },
   "errors": {
     "pickVariant": "اختر خيارًا أولًا.",
-    "outOfStock": "نفدت كمية هذا الخيار."
+    "outOfStock": "نفد المخزون لهذا الخيار."
   },
   "details": "التفاصيل",
   "related": {
