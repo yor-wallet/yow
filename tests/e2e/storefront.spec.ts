@@ -39,11 +39,14 @@ test.describe('home', () => {
     await expectNoHorizontalOverflow(page);
   });
 
-  test('sections follow the spec and show honest empty states, never fake products', async ({ page }) => {
+  test('sections follow the spec; a section with nothing real to show disappears, never a fake product', async ({ page }) => {
     await gotoReady(page, '/en');
-    for (const id of ['deals', 'smartphones', 'apple', 'samsung', 'honor', 'computers', 'audio', 'recommended']) {
-      await expect(page.getByTestId(`rail-${id}`)).toBeAttached();
-    }
+    // Every product rail that is shown holds real products. A rail with nothing to show is not rendered at all
+    // (no empty box on the home page, no placeholder product).
+    const rails = page.locator('[data-testid^="rail-"]:not([data-testid^="rail-skeleton-"])');
+    const shown = await rails.count();
+    expect(shown).toBeGreaterThan(0);
+    for (let i = 0; i < shown; i++) await expect(rails.nth(i).getByTestId('product-card').first()).toBeAttached();
     await expect(page.getByTestId('home-flex')).toBeAttached();
     await expect(page.getByTestId('home-express')).toBeAttached();
     await expect(page.getByTestId('home-reviews')).toBeAttached();

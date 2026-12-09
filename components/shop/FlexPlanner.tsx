@@ -110,7 +110,7 @@ export function FlexPlanner({ priceBaisa, productRef, variantId, className }: { 
 
         <div className="mt-5 flex items-center gap-5 max-sm:flex-col">
           {/* Ring: one arc per instalment, drawn in order; the first (yellow) is the first payment. */}
-          <div className="relative size-44 shrink-0" aria-hidden="true">
+          <div className="relative size-44 shrink-0 max-sm:hidden" aria-hidden="true">
             <svg viewBox="0 0 100 100" className="size-full">
               <circle cx="50" cy="50" r="42" fill="none" strokeWidth="9" className="stroke-surface-2" />
               {plan.installments.map((inst, i) => (
@@ -143,6 +143,15 @@ export function FlexPlanner({ priceBaisa, productRef, variantId, className }: { 
               {t('summary', { first: formatBaisa(plan.firstBaisa, locale), count: n - 1, amount: formatBaisa(plan.monthlyBaisa, locale) })}
             </p>
             <dl className="grid grid-cols-1 gap-1.5 text-sm">
+              {/* Phones have no ring: the first payment is a row of its own. */}
+              <div className="flex items-center justify-between gap-3 rounded-xl border border-yellow/60 bg-yellow/15 px-3 py-2 sm:hidden">
+                <dt className="font-semibold">
+                  {t('firstPay')} <span className="font-normal text-muted">({t('atConfirmation')})</span>
+                </dt>
+                <dd className="font-bold tabular-nums">
+                  <bdi>{formatBaisa(plan.firstBaisa, locale)}</bdi>
+                </dd>
+              </div>
               <div className="flex items-center justify-between gap-3 rounded-xl border border-yellow/60 bg-yellow/15 px-3 py-2">
                 <dt className="flex items-center gap-2 font-semibold">
                   <CalendarDays size={16} aria-hidden="true" />
@@ -254,7 +263,7 @@ export function FlexPlanner({ priceBaisa, productRef, variantId, className }: { 
           // The chosen duration goes straight to the application: same product, same colour / capacity, same months.
           <Link
             href={`/flex/apply?${new URLSearchParams({ product: productRef, v: variantId, months: String(months) }).toString()}`}
-            className={cn(buttonClasses({ variant: 'accent', size: 'lg', fullWidth: true }), 'mt-4 min-h-14')}
+            className={cn(buttonClasses({ variant: 'secondary', size: 'lg', fullWidth: true }), 'mt-4 min-h-14')}
             data-testid="flex-apply-cta"
           >
             {t('applyCta', { count: months })}

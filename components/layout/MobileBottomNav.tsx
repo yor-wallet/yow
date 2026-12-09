@@ -56,7 +56,7 @@ export function MobileBottomNav({ cartCount }: { cartCount: number }) {
                     active ? 'text-on-accent' : 'text-muted hover:text-fg',
                   )}
                 >
-                  <span className="relative grid h-6 w-10 place-items-center">
+                  <span className="relative grid h-6 w-10 place-items-center" data-cart-target={key === 'cart' ? '' : undefined}>
                     <Icon size={22} aria-hidden="true" strokeWidth={active ? 2.4 : 1.9} />
                     {key === 'cart' ? <CountBubble count={cartCount} className="-top-1.5 end-0" /> : null}
                   </span>

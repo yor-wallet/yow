@@ -25,6 +25,7 @@ export function ProductRail({
   favoriteIds,
   headingLevel = 2,
   priorityImages = false,
+  hideWhenEmpty = false,
 }: {
   id: string;
   eyebrow?: string;
@@ -38,7 +39,10 @@ export function ProductRail({
   favoriteIds?: ReadonlySet<string>;
   headingLevel?: 2 | 3;
   priorityImages?: boolean;
+  /** Home page: a rail with nothing to show disappears instead of displaying an empty box. */
+  hideWhenEmpty?: boolean;
 }) {
+  if (hideWhenEmpty && products.length === 0) return null;
   return (
     <section className="page-container mt-7 lg:mt-14" aria-labelledby={`${id}-title`} data-testid={`rail-${id}`}>
       <Reveal>

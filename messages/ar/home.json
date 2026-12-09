@@ -115,7 +115,8 @@
     "perMonth": "{amount} / شهر",
     "conditions": "يخضع للتحقق من الهوية (KYC) وللموافقة على كل طلب.",
     "cta": "اكتشف DOOM FLEX",
-    "first": "الأول {amount}"
+    "first": "الأول {amount}",
+    "perMonthUnit": "شهريًا"
   },
   "express": {
     "eyebrow": "DOOM EXPRESS",
@@ -137,7 +138,8 @@
     "emptyText": "تظهر التقييمات بعد أن يستلم العملاء طلباتهم ويراجعها فريقنا.",
     "verified": "عملية شراء موثّقة",
     "about": "حول {product}",
-    "rating": "التقييم {rating} من 5"
+    "rating": "التقييم {rating} من 5",
+    "emptyNote": "التقييمات تأتي من مشترين فعليين فقط، وتظهر هنا بعد أول طلب مُسلَّم."
   },
   "support": {
     "eyebrow": "نحن هنا",

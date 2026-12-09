@@ -6,6 +6,7 @@ import { getCampaignSlides, type CampaignSlide, type Placement } from './campaig
 import { listProducts, type ListFlag } from './listing';
 import { categoryScopeIds, getLatestReviews, type ReviewView } from './queries';
 import { loadLivePromotions } from './promotions-db';
+import { loadCategoryImages, type ShowcaseImage } from './showcase';
 import { isPromotionLive, type PromotionRule } from './promotions';
 import type { ProductCardData } from './types';
 
@@ -115,6 +116,21 @@ const cachedSlides = unstable_cache(
 
 export function getCachedCampaigns(placement: Placement, locale: string): Promise<CampaignSlide[]> {
   return cachedSlides(placement, locale);
+}
+
+const cachedCategoryImages = unstable_cache(async (): Promise<Record<string, ShowcaseImage | null>> => loadCategoryImages(), ['category-images-v1'], {
+  revalidate: REVALIDATE * 5,
+  tags: [CATALOG_TAG],
+});
+
+/** One real product photo per top-level category (by category id), for the home category tiles. Never throws. */
+export async function getCachedCategoryImages(): Promise<Record<string, ShowcaseImage | null>> {
+  try {
+    return await cachedCategoryImages();
+  } catch (err) {
+    console.error('[home] category images unavailable', err);
+    return {};
+  }
 }
 
 const cachedReviews = unstable_cache(async (locale: string): Promise<ReviewView[]> => getLatestReviews(locale, 6), ['home-reviews-v1'], {

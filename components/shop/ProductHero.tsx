@@ -15,6 +15,7 @@ import type { ProductDetail, VariantView } from '@/lib/catalog/queries';
 import { MAX_QTY_PER_LINE } from '@/lib/catalog/stock';
 import { formatBaisa } from '@/lib/money';
 import { addToCartAction } from '@/app/[locale]/(shop)/actions';
+import { flyToCart } from '@/components/ui/fly-to-cart';
 import { DeliverTo, type AreaChoice } from '@/components/layout/DeliverTo';
 import { cartErrorKey, FavoriteButton, ShareButton } from './ProductCardActions';
 import { ProductGallery } from './ProductGallery';
@@ -108,6 +109,7 @@ export function ProductHero({ product, favorite, delivery }: { product: ProductD
         router.push('/checkout');
         return;
       }
+      flyToCart(null);
       toast({ title: t('added'), description: `${product.name}${qty > 1 ? ` × ${qty}` : ''}`, variant: 'success' });
     });
 
@@ -140,9 +142,12 @@ export function ProductHero({ product, favorite, delivery }: { product: ProductD
                 <legend className="mb-2 text-sm font-semibold max-lg:sr-only">
                   {t('variants.color')}
                   {selected?.color ? (
-                    <Ltr key={selected.color} className="doom-label-swap ms-2 font-normal text-muted">
-                      {selected.color}
-                    </Ltr>
+                    <>
+                      <span aria-hidden="true">:</span>{' '}
+                      <Ltr key={selected.color} className="doom-label-swap font-normal text-muted">
+                        {selected.color}
+                      </Ltr>
+                    </>
                   ) : null}
                 </legend>
                 <ul className="flex flex-wrap gap-1 lg:gap-2">

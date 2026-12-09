@@ -46,7 +46,7 @@ export function RailScroller({ children, label, className }: { children: ReactNo
         data-scroll-x
         aria-label={label}
         onScroll={measure}
-        className="scrollbar-none -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-ps-4 px-4 pb-2 sm:gap-4 lg:mx-0 lg:scroll-ps-0 lg:px-0"
+        className="scrollbar-none -mx-4 -mt-1.5 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-ps-4 px-4 pb-2 pt-1.5 sm:gap-4 lg:mx-0 lg:scroll-ps-0 lg:px-0"
       >
         {children}
       </ul>

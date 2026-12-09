@@ -73,7 +73,7 @@ export function QuickCart({ count, className }: { count: number; className?: str
 
   return (
     <>
-      <button type="button" onClick={drawer.open} aria-haspopup="dialog" aria-label={tn('cartCount', { count })} className={className} data-testid="header-cart">
+      <button type="button" onClick={drawer.open} aria-haspopup="dialog" aria-label={tn('cartCount', { count })} className={className} data-testid="header-cart" data-cart-target="">
         <ShoppingCart size={20} aria-hidden="true" />
         <CountBubble count={count} className="top-0.5 end-0.5" />
       </button>

@@ -84,7 +84,7 @@ export function ProductGallery({
   const current = images[Math.min(index, count - 1)]!;
   return (
     <div className="flex flex-col gap-3" data-testid="product-gallery" role="group" aria-roledescription="carousel" aria-label={t('label')}>
-      <div className="relative overflow-hidden rounded-card border border-border bg-surface">
+      <div className="relative overflow-hidden rounded-card border border-border bg-surface" data-fly-source="">
         <span key={`halo-${colorTick}`} aria-hidden="true" data-bloom={colorTick > 0 ? '' : undefined} className="doom-color-halo pointer-events-none absolute inset-0" style={halo} data-testid="color-halo" />
         <div
           ref={viewport}

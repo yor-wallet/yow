@@ -115,7 +115,8 @@
     "perMonth": "{amount} / mois",
     "conditions": "Sous réserve de la vérification d'identité (KYC) et de l'approbation de chaque demande.",
     "cta": "Découvrir DOOM FLEX",
-    "first": "Première {amount}"
+    "first": "Première {amount}",
+    "perMonthUnit": "/ mois"
   },
   "express": {
     "eyebrow": "DOOM EXPRESS",
@@ -137,7 +138,8 @@
     "emptyText": "Les avis apparaissent une fois que les clients ont reçu leur commande et que notre équipe les a vérifiés.",
     "verified": "Achat vérifié",
     "about": "À propos de {product}",
-    "rating": "Noté {rating} sur 5"
+    "rating": "Noté {rating} sur 5",
+    "emptyNote": "Les avis viennent uniquement d'acheteurs réels et apparaissent ici après la première commande livrée."
   },
   "support": {
     "eyebrow": "Nous sommes là",

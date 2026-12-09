@@ -3,6 +3,7 @@ import { prisma } from '@/lib/db';
 import { localize } from '@/lib/localized';
 import { mediaUrl } from '@/lib/storage';
 import { productPath } from './paths';
+import { showcaseProductIdForCategory } from './showcase';
 
 /**
  * Campaigns (ads) for a placement: active, inside their date window, by priority.
@@ -24,6 +25,8 @@ export type CampaignProduct = {
   specs: string[];
   colors: { name: string; hex: string }[];
   image: string | null;
+  imageWidth: number;
+  imageHeight: number;
 };
 
 export type CampaignSlide = {
@@ -96,7 +99,15 @@ export async function getCampaignSlides(placement: Placement, locale: string, no
     orderBy: [{ priority: 'desc' }, { createdAt: 'asc' }],
     take,
   });
-  const productIds = [...new Set(rows.flatMap((r) => r.productIds.slice(0, 1)))];
+  // A campaign aimed at a category without a linked product shows the real photo of that category's best product.
+  const derived = new Map<string, string>();
+  for (const r of rows) {
+    if (r.productIds[0]) continue;
+    const target = /^\/category\/([a-z0-9-]+)/.exec(resolveCampaignHref(r.linkUrl, '/').href);
+    const id = target ? await showcaseProductIdForCategory(target[1]!).catch(() => null) : null;
+    if (id) derived.set(r.id, id);
+  }
+  const productIds = [...new Set([...rows.flatMap((r) => r.productIds.slice(0, 1)), ...derived.values()])];
   const products = productIds.length
     ? await prisma.product.findMany({
         where: { id: { in: productIds }, status: 'ACTIVE' },
@@ -107,7 +118,7 @@ export async function getCampaignSlides(placement: Placement, locale: string, no
           isSellable: true,
           highlights: true,
           specs: true,
-          images: { orderBy: { sort: 'asc' }, take: 1, select: { key: true } },
+          images: { orderBy: { sort: 'asc' }, take: 1, select: { key: true, width: true, height: true } },
           variants: { where: { isActive: true }, select: { priceBaisa: true, color: true, colorHex: true } },
         },
       })
@@ -115,7 +126,7 @@ export async function getCampaignSlides(placement: Placement, locale: string, no
   const byId = new Map(products.map((p) => [p.id, p]));
 
   return rows.map((c) => {
-    const p = c.productIds[0] ? byId.get(c.productIds[0]) : undefined;
+    const p = byId.get(c.productIds[0] ?? derived.get(c.id) ?? '');
     const product: CampaignProduct | null = p
       ? {
           slug: p.slug,
@@ -132,6 +143,8 @@ export async function getCampaignSlides(placement: Placement, locale: string, no
             ).values(),
           ].slice(0, 6),
           image: p.images[0] ? mediaUrl(p.images[0].key) : null,
+          imageWidth: p.images[0]?.width ?? 0,
+          imageHeight: p.images[0]?.height ?? 0,
         }
       : null;
     const fallback = product ? productPath(product.slug) : '/';

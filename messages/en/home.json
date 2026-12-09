@@ -115,7 +115,8 @@
     "perMonth": "{amount} / month",
     "conditions": "Subject to identity verification (KYC) and approval of each application.",
     "cta": "Discover DOOM FLEX",
-    "first": "First {amount}"
+    "first": "First {amount}",
+    "perMonthUnit": "/ month"
   },
   "express": {
     "eyebrow": "DOOM EXPRESS",
@@ -137,7 +138,8 @@
     "emptyText": "Reviews appear once customers have received their orders and our team has checked them.",
     "verified": "Verified purchase",
     "about": "About {product}",
-    "rating": "Rated {rating} out of 5"
+    "rating": "Rated {rating} out of 5",
+    "emptyNote": "Reviews come only from real buyers and appear here after the first delivered order."
   },
   "support": {
     "eyebrow": "We are here",

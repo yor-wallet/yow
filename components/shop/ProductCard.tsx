@@ -47,18 +47,18 @@ export function ProductCard({
       : t('promoFixed', { amount: formatBaisa(product.promo.value, locale) })
     : null;
 
+  const lowOrOut = product.availability !== 'in_stock';
   return (
     <article
       data-testid="product-card"
-      data-spotlight=""
-      data-tilt=""
       className={cn(
-        'spotlight holo-border-hover group relative flex h-full min-w-0 flex-col overflow-hidden rounded-card border border-border bg-surface/90 shadow-card',
-        'tilt-3d transition-[transform,scale,box-shadow,border-color] duration-(--dur-card) ease-ios hover:shadow-glow-blue active:scale-[0.985]',
+        'group relative flex h-full min-w-0 flex-col overflow-hidden rounded-card border border-border bg-surface shadow-card',
+        'transition-[transform,box-shadow] duration-(--dur-card) ease-ios hover:-translate-y-0.5 hover:shadow-float active:scale-[0.985]',
         className,
       )}
     >
-      <div className="relative aspect-square w-full overflow-hidden bg-surface lg:border-b lg:border-border lg:bg-[radial-gradient(70%_62%_at_50%_42%,rgb(8_123_255/0.2),transparent_72%)]">
+      {/* White plate: studio photos melt into it (multiply), whatever the theme. */}
+      <div className="relative m-1.5 aspect-square overflow-hidden rounded-xl bg-white">
         {product.image ? (
           <ShopImage
             src={product.image.src}
@@ -67,7 +67,7 @@ export function ProductCard({
             alt={product.image.alt}
             sizes="(min-width: 1280px) 22vw, (min-width: 768px) 30vw, 46vw"
             priority={priority}
-            className="size-full object-contain p-3 transition-transform duration-(--dur-card) ease-premium group-hover:scale-[1.03]"
+            className="size-full object-contain p-3 mix-blend-multiply transition-transform duration-(--dur-card) ease-premium group-hover:scale-[1.04]"
           />
         ) : (
           // No photo supplied yet: say so (owner's specification §4). No drawing stands in for the product.
@@ -84,11 +84,16 @@ export function ProductCard({
             </div>
           ) : null}
         </div>
+        {purchasable && product.quickAddVariantId ? (
+          <div className="absolute bottom-2 end-2 lg:hidden">
+            <QuickAddButton variantId={product.quickAddVariantId} name={product.name} variant="fab" />
+          </div>
+        ) : null}
       </div>
 
-      <div className="flex min-w-0 flex-1 flex-col gap-1.5 p-3 max-lg:items-center max-lg:pt-1 max-lg:text-center sm:p-4">
-        {product.brand ? <p className="hidden truncate font-display text-[11px] font-semibold uppercase tracking-[0.16em] text-accent lg:block rtl:tracking-normal">{product.brand}</p> : null}
-        <h3 className="line-clamp-2 text-sm font-bold leading-snug sm:text-[15px] lg:min-h-[2.6em] lg:font-semibold">
+      <div className="flex min-w-0 flex-1 flex-col gap-1 px-3 pb-3 pt-1.5 sm:px-4 sm:pb-4">
+        {product.brand ? <p className="truncate text-xs font-semibold text-muted">{product.brand}</p> : null}
+        <h3 className="line-clamp-2 min-h-[2.6em] text-sm font-bold leading-snug sm:text-[15px]">
           <Link
             href={productPath(product.slug)}
             className="outline-none after:absolute after:inset-0 after:content-[''] focus-visible:after:outline-2 focus-visible:after:outline-offset-[-2px] focus-visible:after:outline-ring"
@@ -97,15 +102,14 @@ export function ProductCard({
           </Link>
         </h3>
 
-        <div className="mt-auto flex flex-col gap-1 pt-1 max-lg:items-center">
-          <div className="flex flex-wrap items-baseline gap-x-1.5 max-lg:justify-center">
+        <div className="mt-auto flex flex-col gap-1 pt-1">
+          <div className="flex flex-wrap items-baseline gap-x-1.5">
             {product.priceBaisa !== null && product.priceFrom ? <span className="text-xs text-muted">{t('from')}</span> : null}
             <Price baisa={product.priceBaisa} compareAtBaisa={product.compareAtBaisa} size="md" className="font-display" />
           </div>
-          {flexMonthly !== null ? (
-            <p className="hidden text-xs text-muted lg:block">{t('flexFrom', { amount: formatBaisa(flexMonthly, locale) })}</p>
-          ) : null}
-          <StockChip availability={product.availability} label={stockLabel} />
+          {flexMonthly !== null ? <p className="text-xs text-muted">{t('flexFrom', { amount: formatBaisa(flexMonthly, locale) })}</p> : null}
+          {/* "In stock" is the normal state: only a limited or missing stock is worth saying. */}
+          {lowOrOut ? <StockChip availability={product.availability} label={stockLabel} /> : null}
         </div>
 
         <div className="mt-2 hidden lg:block">
@@ -127,13 +131,13 @@ export function ProductCard({
 }
 
 const STOCK_DOT = {
-  in_stock: 'bg-success shadow-[0_0_8px_var(--color-success)]',
-  low_stock: 'bg-amber shadow-[0_0_8px_var(--color-amber)]',
+  in_stock: 'bg-success',
+  low_stock: 'bg-amber',
   out_of_stock: 'bg-error',
   unavailable: 'bg-muted',
 } as const;
 
-/** HUD-style availability chip with a glowing status node. */
+/** Availability chip: a small status dot and the label. */
 export function StockChip({ availability, label }: { availability: ProductCardData['availability']; label: string }) {
   return (
     <p

@@ -6,7 +6,7 @@ import { getSession } from '@/lib/auth';
 import { getNavCategories } from '@/lib/nav';
 import { categoryPath } from '@/lib/catalog/paths';
 import { favoriteIdsFor } from '@/lib/catalog/favorites';
-import { getCachedCampaigns, getCachedLatestReviews, getHomeRail, getPromotionViews, type RailKey } from '@/lib/catalog/cache';
+import { getCachedCampaigns, getCachedCategoryImages, getCachedLatestReviews, getHomeRail, getPromotionViews, type RailKey } from '@/lib/catalog/cache';
 import { HeroCarousel } from '@/components/ads/HeroCarousel';
 import { PromoBanner } from '@/components/ads/PromoBanner';
 import {
@@ -52,13 +52,13 @@ const SEE_ALL: Record<RailKey, string> = {
  * Home (SPEC → Home page sections): hero ads → delivery promises → categories → recommended → deals → smartphones → Apple → Samsung →
  * HONOR → computers → audio & accessories → DOOM FLEX → DOOM EXPRESS →
  * verified reviews → support (footer from the layout). The hero renders first; every data
- * section streams in behind a same-size skeleton (Suspense). Product sections show an honest
- * empty state until an administrator publishes real products.
+ * section streams in behind a same-size skeleton (Suspense). A section with nothing real to show
+ * (no product yet, no live promotion, no review) disappears instead of displaying an empty box.
  */
 export default async function HomePage({ params }: Props) {
   const locale = asLocale((await params).locale);
   setRequestLocale(locale);
-  const [t, categories] = await Promise.all([getTranslations('home'), getNavCategories()]);
+  const [t, categories, categoryImages] = await Promise.all([getTranslations('home'), getNavCategories(), getCachedCategoryImages()]);
 
   return (
     <div className="pb-10">
@@ -76,7 +76,7 @@ export default async function HomePage({ params }: Props) {
         <Chips />
       </Suspense>
 
-      <CategoryStrip categories={categories} locale={locale} />
+      <CategoryStrip categories={categories} locale={locale} images={categoryImages} />
 
       {/* Approved phone design: "Picks for you" comes right after the categories. */}
       <Suspense fallback={<RailSkeleton id="recommended" />}>
@@ -144,6 +144,7 @@ async function Rail({ railKey, locale, priorityImages = false, children }: { rai
         products={products}
         favoriteIds={favoriteIds}
         priorityImages={priorityImages}
+        hideWhenEmpty
       />
     </>
   );

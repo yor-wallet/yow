@@ -5,7 +5,7 @@ import { ArrowRight, ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react
 import { useLocale, useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import { buttonClasses } from '@/components/ui/Button';
-import { HudCorners } from '@/components/ui/HudCorners';
+import { ShopImage } from '@/components/shop/ShopImage';
 import { cn } from '@/lib/cn';
 import { formatBaisa } from '@/lib/money';
 import { productPath } from '@/lib/catalog/paths';
@@ -143,7 +143,7 @@ export function HeroCarousel({ slides }: { slides: CampaignSlide[] }) {
       data-held={held ? 'true' : 'false'}
       data-motion={motion ? 'full' : 'reduced'}
       style={{ '--interval': `${HERO_INTERVAL_MS}ms` } as CSSProperties}
-      className={cn(styles.root, 'holo-border relative overflow-clip rounded-[28px] text-white shadow-float')}
+      className={cn(styles.root, 'relative overflow-clip rounded-[28px] text-white shadow-float')}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => {
         setHovered(false);
@@ -182,8 +182,6 @@ export function HeroCarousel({ slides }: { slides: CampaignSlide[] }) {
           />
         ))}
       </div>
-
-      <HudCorners className="m-3 text-cyan/60 sm:m-4" size={16} />
 
       {count > 1 ? (
         <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 flex items-center justify-between gap-3 px-3 pb-1.5 sm:px-8 sm:pb-5">
@@ -255,7 +253,9 @@ function Slide({
   const hasMedia = !!slide.media && slide.mediaType !== 'SCENE_3D';
   const price = slide.product?.priceBaisa ?? null;
   const priceLabel = price !== null ? formatBaisa(price, locale) : null;
-  const showScene = !hasMedia && (slide.sceneKind !== 'NONE' || slide.art !== 'generic');
+  // A real product photo (linked product, or the best product of the category the campaign points to) stands on a light disc.
+  const photo = !hasMedia && slide.product?.image ? slide.product : null;
+  const showScene = !hasMedia && !photo && (slide.sceneKind !== 'NONE' || slide.art !== 'generic');
   const eyebrow = slide.art === 'flex' ? 'DOOM FLEX' : slide.art === 'express' ? 'DOOM EXPRESS' : t('label');
   const rise = (n: number) => ({ className: styles.rise, style: { '--i': n } as CSSProperties });
   const ctaLabel = slide.cta ?? t('buyNow');
@@ -276,23 +276,9 @@ function Slide({
       style={{ '--exit': exit } as CSSProperties}
       className={cn(styles.slide, slide.theme === 'secondary' && styles.warm, THEME_BG[slide.theme])}
     >
-      {/* depth: far (aurora), mid (grid + circuit traces) */}
+      {/* one soft yellow glow behind the visual (no grid, no circuit lines) */}
       <div className={cn(styles.layer, styles.far)} aria-hidden="true">
         <span className={styles.orbA} />
-        <span className={styles.orbB} />
-      </div>
-      <div className={cn(styles.layer, styles.mid)} aria-hidden="true">
-        <span className={styles.grid} />
-        <svg className={styles.circuit} viewBox="0 0 400 300" fill="none" preserveAspectRatio="xMaxYMid slice">
-          <g stroke="currentColor" strokeWidth="1.2" strokeLinecap="round">
-            <path d="M400 40H300l-30 30h-80" />
-            <circle cx="186" cy="70" r="4" />
-            <path d="M400 210h-60l-24-24v-60" />
-            <circle cx="316" cy="122" r="4" />
-            <path d="M260 300v-50l30-30h40" />
-            <circle cx="334" cy="220" r="3.5" />
-          </g>
-        </svg>
       </div>
 
       {hasMedia && slide.media ? (
@@ -310,14 +296,13 @@ function Slide({
           <div className={styles.scrim} aria-hidden="true" />
         </>
       ) : null}
-      <div className={styles.sheen} aria-hidden="true" />
 
       <div className="relative z-[1] grid h-full grid-cols-[1.25fr_0.75fr] items-center gap-3 px-4 pb-12 pt-5 md:grid-cols-[1.05fr_0.95fr] md:gap-6 md:px-10 md:pb-20 md:pt-9 lg:px-14">
         <div className="min-w-0 max-w-xl">
           <p {...rise(0)} className={cn(styles.rise, 'max-md:hidden')}>
-            <span className="hud-label">{eyebrow}</span>
+            <span className="text-sm font-semibold text-yellow">{eyebrow}</span>
           </p>
-          <h2 {...rise(1)} className={cn(styles.rise, 'neon font-display text-[1.35rem] font-extrabold leading-[1.15] md:mt-3 md:text-[clamp(1.75rem,4.8vw,3.25rem)] md:leading-[1.06]')}>
+          <h2 {...rise(1)} className={cn(styles.rise, 'font-display text-[1.45rem] font-extrabold leading-[1.15] md:mt-3 md:text-[clamp(1.75rem,4.8vw,3.25rem)] md:leading-[1.06]')}>
             {slide.title}
           </h2>
           {slide.subtitle ? (
@@ -326,24 +311,20 @@ function Slide({
             </p>
           ) : null}
 
-          {slide.product ? (
-            <div {...rise(3)} className={cn(styles.rise, 'mt-4 space-y-3 max-md:hidden', showScene && slide.sceneKind === 'PHONE' && 'md:sr-only')}>
-              {slide.product.specs.length > 0 ? (
-                <ul aria-label={t('specs')} className="flex flex-wrap gap-2">
-                  {slide.product.specs.map((spec) => (
-                    <li key={spec} className="rounded-pill border border-cyan/35 bg-night/40 px-3 py-1 text-xs font-medium backdrop-blur">
-                      {spec}
-                    </li>
-                  ))}
-                </ul>
+          {slide.product && !showScene ? (
+            <div {...rise(3)} className={cn(styles.rise, 'mt-2 space-y-2 md:mt-4 md:space-y-3', !photo && 'max-md:hidden')}>
+              {photo ? (
+                <p className="text-sm font-semibold text-white/90 md:text-base">
+                  <bdi>{slide.product.name}</bdi>
+                </p>
               ) : null}
               {priceLabel ? (
                 <p className="text-sm text-mist">
-                  {t('from')} <span className="font-display text-xl font-bold text-white tabular-nums [unicode-bidi:isolate]">{priceLabel}</span>
+                  {t('from')} <span className="font-display text-lg font-bold text-white tabular-nums [unicode-bidi:isolate] md:text-xl">{priceLabel}</span>
                 </p>
               ) : null}
               {slide.product.colors.length > 0 ? (
-                <ul aria-label={t('colours')} className="flex items-center gap-1.5">
+                <ul aria-label={t('colours')} className="hidden items-center gap-1.5 md:flex">
                   {slide.product.colors.map((c) => (
                     <li key={c.hex} title={c.name} className="size-4 rounded-full border border-white/60" style={{ backgroundColor: c.hex }}>
                       <span className="sr-only">{c.name}</span>
@@ -379,7 +360,21 @@ function Slide({
           </div>
         </div>
 
-        {showScene ? (
+        {photo && photo.image ? (
+          <div className={cn(styles.near, 'w-full max-w-[9.5rem] justify-self-end md:mx-auto md:max-w-[26rem] md:justify-self-auto')}>
+            <div className={styles.disc} data-testid="hero-product">
+              <ShopImage
+                src={photo.image}
+                width={photo.imageWidth || 800}
+                height={photo.imageHeight || 800}
+                alt={photo.name}
+                sizes="(min-width: 768px) 26rem, 9.5rem"
+                priority={position === 0}
+                className={styles.discImg}
+              />
+            </div>
+          </div>
+        ) : showScene ? (
           <div className={cn(styles.near, 'w-full max-w-[8.5rem] justify-self-end md:mx-auto md:max-w-[25rem] md:justify-self-auto')}>
             <PromoScene
               kind={slide.sceneKind}

@@ -1,9 +1,10 @@
 'use client';
 
-import { useState, useTransition } from 'react';
-import { Heart, Loader2, Scale, Share2, ShoppingCart } from 'lucide-react';
+import { useRef, useState, useTransition } from 'react';
+import { Heart, Loader2, Plus, Scale, Share2, ShoppingCart } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { Link, usePathname, useRouter } from '@/i18n/navigation';
+import { flyToCart } from '@/components/ui/fly-to-cart';
 import { useToast } from '@/components/ui/Toast';
 import { cn } from '@/lib/cn';
 import { addToCartAction, toggleCompareAction, toggleFavoriteAction, type CartActionError } from '@/app/[locale]/(shop)/actions';
@@ -31,34 +32,50 @@ export function cartErrorKey(code: CartActionError | 'signInRequired' | 'limit_r
   }
 }
 
-/** One-tap "add to cart" for products with a single purchasable variant. */
-export function QuickAddButton({ variantId, name, className }: { variantId: string; name: string; className?: string }) {
+/**
+ * One-tap "add to cart" for products with a single purchasable variant. `fab`: a round "+" button laid over the photo
+ * (phones); `full`: the labelled button under the card (desktop). The photo flies to the cart icon once added.
+ */
+export function QuickAddButton({ variantId, name, className, variant = 'full' }: { variantId: string; name: string; className?: string; variant?: 'full' | 'fab' }) {
   const t = useTranslations('catalog');
   const { toast } = useToast();
   const [pending, start] = useTransition();
+  const ref = useRef<HTMLButtonElement>(null);
+  const fab = variant === 'fab';
   return (
     <button
+      ref={ref}
       type="button"
       disabled={pending}
       aria-busy={pending || undefined}
       aria-label={t('card.quickAddNamed', { name })}
-      data-testid="quick-add"
+      data-testid={fab ? 'quick-add-fab' : 'quick-add'}
       onClick={() =>
         start(async () => {
           const res = await addToCartAction(variantId, 1);
-          if (res.ok) toast({ title: t('card.added'), description: t('card.addedText', { name }), variant: 'success' });
-          else toast({ title: t(`errors.${cartErrorKey(res.error)}`), variant: 'error' });
+          if (res.ok) {
+            flyToCart(ref.current);
+            toast({ title: t('card.added'), description: t('card.addedText', { name }), variant: 'success' });
+          } else toast({ title: t(`errors.${cartErrorKey(res.error)}`), variant: 'error' });
         })
       }
       className={cn(
-        'relative z-10 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-gradient-primary px-3 text-sm font-semibold text-on-accent shadow-glow-blue',
-        'transition-[transform,box-shadow] duration-(--dur-btn) ease-snappy hover:shadow-glow-cyan active:scale-[0.98] disabled:opacity-60',
+        fab
+          ? 'relative z-10 grid size-11 place-items-center rounded-full bg-yellow text-night shadow-card'
+          : 'relative z-10 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-gradient-primary px-3 text-sm font-semibold text-on-accent shadow-glow-blue',
+        'transition-[transform,box-shadow] duration-(--dur-btn) ease-snappy hover:shadow-glow-cyan active:scale-[0.94] disabled:opacity-60',
         'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
         className,
       )}
     >
-      {pending ? <Loader2 size={18} className="animate-spin" aria-hidden="true" /> : <ShoppingCart size={18} aria-hidden="true" className="flip-rtl" />}
-      <span className="truncate">{t('card.quickAdd')}</span>
+      {pending ? (
+        <Loader2 size={18} className="animate-spin" aria-hidden="true" />
+      ) : fab ? (
+        <Plus size={22} strokeWidth={2.6} aria-hidden="true" />
+      ) : (
+        <ShoppingCart size={18} aria-hidden="true" className="flip-rtl" />
+      )}
+      {fab ? null : <span className="truncate">{t('card.quickAdd')}</span>}
     </button>
   );
 }
