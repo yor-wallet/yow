@@ -7,7 +7,10 @@
 	"compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
 	"assets": {
 		"directory": ".open-next/assets",
-		"binding": "ASSETS"
+		"binding": "ASSETS",
+		// Serve files at their exact path, as Vercel did. The default ("auto-trailing-slash") redirects /offline.html to
+		// /offline, and a service worker may not answer a page navigation with a redirected response (offline page broken).
+		"html_handling": "none"
 	},
 	"services": [
 		{
@@ -36,6 +39,10 @@
 		}
 	],
 	"observability": { "enabled": true },
+	// Public address: https://doom.<account subdomain>.workers.dev. No preview URLs: every version of the Worker would
+	// otherwise get its own public address on the same database.
+	"workers_dev": true,
+	"preview_urls": false,
 	// Variables typed in the dashboard (Settings > Variables and secrets) survive a deploy. Without this, every
 	// `wrangler deploy` (a Git-connected build included) deletes the variables that are not listed below. Secrets are never deleted.
 	"keep_vars": true,
