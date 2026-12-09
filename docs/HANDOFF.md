@@ -91,6 +91,8 @@ Vitrine complète (accueil, catégories, recherche, fiche produit, panier, comma
 
 **Administration** : écrans manquants — catégories, marques, promotions, remboursements, finance (portefeuilles, grand livre, paiements, cartes cadeaux, FLEX), clients, KYC, support, incidents de livraison, réglages du site, journal d'audit. Les entrées restent masquées du menu tant que l'écran n'existe pas (`BUILT_NAV_KEYS` dans `lib/admin/nav.ts`).
 
+**Référencement (constaté le 09/12/2026)** : l'application ne produit ni `robots.txt` ni `sitemap.xml` (pas de `app/robots.ts`, `app/sitemap.ts` : 404 sur Vercel comme sur Cloudflare ; le `robots.txt` visible sur `workers.dev` est le bloc « content signals » ajouté par Cloudflare, sans règle `Disallow`). Avant une ouverture publique ou un domaine propre : ajouter ces deux fichiers (interdire `/admin`, `/api`, `/account`, `/orders`, `/wallet`, `/pay` ; lister catégories et produits en arabe et en anglais avec `alternates`), et mettre `APP_URL` à jour dans `wrangler.jsonc`.
+
 **Catalogue** : prix, stocks et photos par variante à saisir par le personnel (export/import CSV disponible) ; HONOR / OPPO : matrices couleur × capacité non confirmées (brouillons) ; droits d'usage des photos Apple/Samsung à confirmer par le propriétaire.
 
 **Questions ouvertes au propriétaire** : garder ou supprimer le thème sombre (le cahier ne décrit que le clair) ; bannière d'accueil encore à l'ancien style (recolorée seulement) ; variables Figma non créées (code seulement) ; déplacement des 3 commits de la branche Bank-muscat.
