@@ -2,7 +2,7 @@
 
 > Écrit le 09/12/2026, quand Vercel a désactivé le site (`451 DEPLOYMENT_DISABLED`). Le même code tourne sur **Node.js** (Vercel, `next start`, tests, scripts) **et** sur un **Worker Cloudflare** : rien n'a été retiré, deux zones d'adaptation ont été ajoutées (`lib/db.ts`, `lib/runtime.ts`).
 >
-> **Statut** : le Worker est construit et testé en local dans `workerd` (le moteur de Cloudflare). **Il n'est pas encore déployé** : il manque le jeton Cloudflare du propriétaire, le plan payant et la configuration de la base (voir §1 et §5). Ce qui n'a pas pu être vérifié sans compte Cloudflare est marqué **À vérifier** (§8).
+> **Statut** : le Worker est construit et testé en local dans `workerd` (le moteur de Cloudflare). **Il n'est pas encore déployé** : il faut le plan payant et la configuration de la base (§1 et §5), puis soit un jeton Cloudflare valide du propriétaire (§6, voie A), soit la connexion de GitHub à Cloudflare faite par le propriétaire dans son tableau de bord (§6, voie B, sans jeton). Ce qui n'a pas pu être vérifié sans compte Cloudflare est marqué **À vérifier** (§8).
 
 ## 1. Ce qu'il faut côté Cloudflare
 
@@ -10,11 +10,13 @@
 |---|---|
 | Un compte Cloudflare **du propriétaire** | La connexion Cloudflare de l'outil de Claude est liée à un autre compte (Workers `y` et `bank-muscat`) : **ne pas la toucher**. |
 | Le plan **Workers Paid** (5 $ par mois) | Mesuré avec `wrangler deploy --dry-run` : **19,3 Mo bruts, 4,3 Mo compressés**. Le plan gratuit plafonne à 3 Mo compressés (et à 10 ms de processeur par requête, trop peu pour afficher une page Next.js). Le plan payant admet 10 Mo compressés. |
-| Un **jeton API** « Modifier les Cloudflare Workers » | Mon profil → Jetons API → Créer un jeton → modèle « Edit Cloudflare Workers ». Se donne à Claude **uniquement par le formulaire sécurisé** (jamais dans la conversation). Le jeton enregistré sur l'environnement « Doom » est injecté par le proxy dans les appels vers `api.cloudflare.com` ; avec wrangler, mettre `CLOUDFLARE_API_TOKEN=proxy-injected`. |
+| Un **jeton API** « Modifier les Cloudflare Workers » (voie A, §6) | Mon profil → Jetons API → Créer un jeton → modèle « Edit Cloudflare Workers », auquel ajouter **Compte → Hyperdrive → Modifier** si Claude doit créer la configuration de la base. Se donne à Claude **uniquement par le formulaire sécurisé** (jamais dans la conversation). Le jeton enregistré sur l'environnement « Doom » est injecté par le proxy dans les appels vers `api.cloudflare.com` ; avec wrangler, mettre `CLOUDFLARE_API_TOKEN=proxy-injected`. |
 | L'**identifiant de compte** (32 caractères) | Visible dans l'adresse `dash.cloudflare.com/<identifiant>/…`. Pas un secret. À fournir à wrangler : `CLOUDFLARE_ACCOUNT_ID`. |
 | Une configuration **Hyperdrive** (recommandé) | Voir §5. À créer par le propriétaire dans le tableau de bord : le mot de passe de la base n'a pas à passer par Claude. |
 
 Un jeton « de compte » et un jeton « utilisateur » ne se vérifient pas par la même adresse : si `GET /user/tokens/verify` répond `Invalid API Token`, tester `GET /accounts/<identifiant>/tokens/verify` avant de conclure que le jeton est faux.
+
+Le 09/12/2026, deux jetons saisis par le formulaire sécurisé ont été refusés (`Invalid API Token` sur `/user/tokens/verify`, `Invalid access token` sur `/accounts`) ; l'identifiant de compte, nécessaire pour tester un jeton « de compte », n'avait pas été donné : la cause reste inconnue. Erreurs de copie fréquentes sur un téléphone : coller l'identifiant du compte ou de la zone au lieu du jeton, la commande `curl` d'exemple, ou « Bearer … ». Un jeton fait environ 40 caractères (lettres, chiffres, `-` et `_`) et ne s'affiche qu'une seule fois.
 
 ## 2. Ce qui a changé dans le code
 
@@ -60,7 +62,7 @@ Déjà fixés par `wrangler.jsonc` : `STORAGE_DRIVER=supabase`, `NODE_ENV=produc
 Recommandé : **Hyperdrive** (pooling et poignée de main TLS faits près de la base ; recommandé par Cloudflare pour Supabase).
 
 1. Supabase → Project Settings → Database → **Direct connection** (la chaîne avec le mot de passe).
-2. Cloudflare → Stockage et bases de données → **Hyperdrive** → *Créer une configuration* → coller la chaîne → **désactiver le cache des requêtes** (`--caching-disabled` en ligne de commande). **Obligatoire pour une boutique** : le cache par défaut resservirait pendant une minute des stocks, des prix ou un solde de portefeuille périmés, et ne s'invalide pas à l'écriture.
+2. Cloudflare → Stockage et bases de données → **Hyperdrive** → *Créer une configuration* → coller la chaîne → **désactiver le cache des requêtes** (`--caching-disabled` en ligne de commande, la méthode documentée par Cloudflare ; si le tableau de bord n'offre pas ce réglage, le dire à Claude, qui crée la configuration avec un jeton autorisé à modifier Hyperdrive). **Obligatoire pour une boutique** : le cache par défaut resservirait pendant une minute des stocks, des prix ou un solde de portefeuille périmés, et ne s'invalide pas à l'écriture. Contrôle : `wrangler hyperdrive get <identifiant>` doit montrer le cache désactivé.
 3. Donner l'**identifiant** de la configuration (pas un secret) : il s'ajoute à `wrangler.jsonc` :
 
    ```jsonc
@@ -71,6 +73,8 @@ Sans Hyperdrive : secret `DATABASE_URL` avec la chaîne du pooler Supabase. **À
 
 ## 6. Déployer
 
+### Voie A — avec un jeton API (Claude déploie)
+
 ```bash
 npm ci
 export CLOUDFLARE_ACCOUNT_ID=<identifiant du compte>
@@ -80,7 +84,28 @@ npm run cf:deploy        # opennextjs-cloudflare build && wrangler deploy
 
 Puis : noter l'adresse `https://doom.<sous-domaine>.workers.dev` (`GET /accounts/<id>/workers/subdomain` donne le sous-domaine ; il se crée au premier Worker), la mettre dans `APP_URL` (`vars` de `wrangler.jsonc`) et redéployer.
 
-Essai local dans `workerd` : `npm run cf:build && npm run cf:preview -- --port 3000` (variables dans `.dev.vars`, ignoré par Git).
+### Voie B — sans jeton : Cloudflare construit le site depuis GitHub (« Workers Builds »)
+
+Le propriétaire fait tout dans son tableau de bord ; aucun secret ne passe par Claude, et Cloudflare crée lui-même le jeton de déploiement.
+
+1. **Plan** : Workers Paid (§1).
+2. **Base** : Hyperdrive sans cache de requêtes (§5). Sans Hyperdrive : le secret `DATABASE_URL` (§4), avec la réserve du dernier paragraphe du §5.
+3. **Créer le Worker** : Workers & Pages → Créer → *Importer un dépôt* → autoriser l'application GitHub de Cloudflare sur `yor-wallet/yow`, puis :
+   - nom du Worker : **`doom`**. Il doit être identique au champ `name` de `wrangler.jsonc`, sinon le build s'arrête avec « The name in your Wrangler configuration file … must match the name of your Worker » ;
+   - branche : `claude/doom-ecommerce-platform-nmtfab` (la branche proposée par défaut, `main`, ne contient pas ce code) ;
+   - commande de build : `npm run cf:build` ; commande de déploiement : `npx wrangler deploy` (celle par défaut) ; dossier racine : `/`. Cloudflare utilise la version de Wrangler de `package.json`.
+4. **Variables et secrets d'exécution** (§4) : Paramètres → Variables et secrets du Worker, **pas** « Variables de build » (celles-là n'existent pas pendant l'exécution). `keep_vars` est activé dans `wrangler.jsonc` : un déploiement n'efface plus les variables saisies dans le tableau de bord (les secrets n'ont jamais été effacés).
+5. **Liaison Hyperdrive** : le champ `hyperdrive` de `wrangler.jsonc` (§5, point 3) est la seule configuration qui doit passer par Git : le propriétaire donne l'identifiant, Claude l'ajoute et l'envoie.
+6. **Adresse** : après le premier déploiement, saisir `APP_URL` (`https://doom.<sous-domaine>.workers.dev`) dans les variables du Worker, puis *Déployer*.
+
+À savoir :
+
+- **Chaque envoi sur la branche choisie redéploie le site en production.** Claude n'y envoie qu'après les tests. Pour garder la main sur le moment de la mise en ligne, choisir dans Paramètres → Builds une branche dédiée, mise à jour seulement sur ordre du propriétaire.
+- Un build à froid (comme sur Cloudflare : aucun fichier `.env.local`, base injoignable) a été essayé le 09/12/2026 : il réussit en 74 s. Aucune variable n'est nécessaire à la construction : les pages sont rendues à la demande, seules 8 pages sont prérendues et aucune ne lit la base.
+
+### Essai local
+
+Dans `workerd` : `npm run cf:build && npm run cf:preview -- --port 3000` (variables dans `.dev.vars`, ignoré par Git).
 
 ## 7. Comment ça a été vérifié (09/12/2026)
 
@@ -88,6 +113,7 @@ Essai local dans `workerd` : `npm run cf:build && npm run cf:preview -- --port 3
 - **Navigateur sur le Worker local** (`E2E_TARGET=cloudflare BASE_URL=http://localhost:3000 npx playwright test …`, iPhone SE, iPad mini, PC) : la suite complète passe ; les seuls tests ignorés sur Cloudflare sont ceux qui lisent le disque ou traitent une image (`onCloudflare` dans `tests/e2e/admin.spec.ts`) ; ils sont remplacés par des tests qui vérifient le message honnête.
 - **Tests unitaires** sur le moteur natif **et** sur l'adaptateur `pg` (`DOOM_DB_DRIVER=pg`) : mêmes résultats (transactions sérialisables, violations d'unicité).
 - Nouveau test navigateur `tests/e2e/receipts.spec.ts` : le reçu PDF d'un portefeuille se télécharge (`%PDF-`, logo intégré), son propriétaire seul peut l'obtenir.
+- **Build à froid** (sans `.env.local`, base injoignable) : réussi en 74 s ; `wrangler deploy --dry-run` accepte la configuration avec `keep_vars` (19 285 Kio, 4 344 Kio compressés).
 
 ## 8. À vérifier au premier déploiement
 
@@ -97,6 +123,7 @@ Essai local dans `workerd` : `npm run cf:build && npm run cf:preview -- --port 3
 4. Le reçu PDF avec logo sur le Worker en ligne ; la lecture d'un document d'identité existant (clé `KYC_ENCRYPTION_KEY` identique).
 5. Latence réelle (avec et sans `placement`), et les journaux (observabilité activée).
 6. Un envoi d'e-mail réel (Brevo).
+7. Voie B : la première construction sur l'infrastructure de Cloudflare (version de Node par défaut — sinon la variable de build `NODE_VERSION=22` —, mémoire et durée du build, `npm ci` automatique).
 
 ## 9. Revenir à Vercel
 

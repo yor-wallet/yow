@@ -24,6 +24,9 @@
 	// from there against about 30 ms from a data center in Oman.
 	"placement": { "region": "aws:ap-south-1" },
 	"observability": { "enabled": true },
+	// Variables typed in the dashboard (Settings > Variables and secrets) survive a deploy. Without this, every
+	// `wrangler deploy` (a Git-connected build included) deletes the variables that are not listed below. Secrets are never deleted.
+	"keep_vars": true,
 	"vars": {
 		"STORAGE_DRIVER": "supabase",
 		"NODE_ENV": "production"
