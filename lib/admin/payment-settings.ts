@@ -9,12 +9,23 @@ import { getSettings, SETTINGS, settingValueSchema, type SettingKey } from './se
  * edited. The values live in `Setting` (lib/admin/settings.ts) and are read by lib/payments/policy.ts,
  * lib/payments/giftcards.ts and lib/wallet/limits.ts. Every save is RBAC-checked, validated and audited.
  */
-export type FieldControl = 'switch' | 'percent' | 'omr' | 'count';
-export type PaymentSettingSectionId = 'crypto' | 'giftcard' | 'wallet';
+export type FieldControl = 'switch' | 'percent' | 'omr' | 'count' | 'text';
+export type PaymentSettingSectionId = 'manual' | 'crypto' | 'giftcard' | 'wallet';
 export type PaymentSettingField = { key: SettingKey; control: FieldControl };
 export type PaymentSettingSection = { id: PaymentSettingSectionId; fields: readonly PaymentSettingField[] };
 
 export const PAYMENT_SETTING_SECTIONS: readonly PaymentSettingSection[] = [
+  {
+    id: 'manual',
+    fields: [
+      { key: 'manual.enabled', control: 'switch' },
+      { key: 'manual.holdHours', control: 'count' },
+      { key: 'manual.note.CARD', control: 'text' },
+      { key: 'manual.note.OOREDOO', control: 'text' },
+      { key: 'manual.note.OMANTEL', control: 'text' },
+      { key: 'manual.note.CRYPTO', control: 'text' },
+    ],
+  },
   {
     id: 'crypto',
     fields: [
@@ -47,8 +58,10 @@ export const PAYMENT_SETTING_SECTIONS: readonly PaymentSettingSection[] = [
 ];
 
 /** Stored value → the text a staff member edits (empty when unset). */
-export function toFormValue(control: FieldControl, value: number | null): string {
+export function toFormValue(control: FieldControl, value: number | string | null): string {
   if (value === null) return '';
+  if (control === 'text') return typeof value === 'string' ? value : String(value);
+  if (typeof value !== 'number') return '';
   if (control === 'percent') return (value / 100).toFixed(2).replace(/\.?0+$/, '');
   if (control === 'omr') return formatOmrNumber(value, 'en');
   return String(value);
@@ -62,8 +75,14 @@ const latin = (s: string) =>
     .replace(/[%٪\s]/g, '')
     .trim();
 
-/** Text typed by staff → number; `null` = empty, `'invalid'` = not a number of this control. */
-export function parseFormValue(control: FieldControl, raw: string): number | null | 'invalid' {
+/** Text typed by staff → number (or the text itself for a text control); `null` = empty, `'invalid'` = not valid for this control. */
+export function parseFormValue(control: FieldControl, raw: string): number | string | null | 'invalid' {
+  if (control === 'text') {
+    // Free text for customers (payment instructions): trimmed, no control characters, line breaks kept.
+    // eslint-disable-next-line no-control-regex
+    const t = raw.replace(/\r\n?/g, '\n').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, '').trim();
+    return t === '' ? null : t;
+  }
   const s = latin(raw);
   if (s === '') return null;
   switch (control) {
@@ -78,12 +97,13 @@ export function parseFormValue(control: FieldControl, raw: string): number | nul
     case 'omr':
       return parseOmrToBaisa(s) ?? 'invalid';
   }
+  return 'invalid';
 }
 
 const schema = z.object({
-  section: z.enum(['crypto', 'giftcard', 'wallet']),
+  section: z.enum(['manual', 'crypto', 'giftcard', 'wallet']),
   /** key → text as typed (switches: "1" / "0"). Keys outside the section are ignored. */
-  values: z.record(z.string(), z.string().max(40)),
+  values: z.record(z.string(), z.string().max(700)),
 });
 
 export const savePaymentSettings = defineMutation({
@@ -94,7 +114,7 @@ export const savePaymentSettings = defineMutation({
     const section = PAYMENT_SETTING_SECTIONS.find((s) => s.id === input.section)!;
     const before = await getSettings(tx);
     const errors: Record<string, string[]> = {};
-    const next = new Map<SettingKey, number | null>();
+    const next = new Map<SettingKey, number | string | null>();
 
     for (const f of section.fields) {
       const raw = input.values[f.key];
@@ -104,7 +124,7 @@ export const savePaymentSettings = defineMutation({
         errors[f.key] = ['number_invalid'];
         continue;
       }
-      const def = SETTINGS[f.key].default as number | null;
+      const def = SETTINGS[f.key].default as number | string | null;
       if (parsed === null) {
         next.set(f.key, def); // empty = back to the default (unset for optional values)
         continue;
@@ -118,7 +138,7 @@ export const savePaymentSettings = defineMutation({
     }
 
     // Cross-checks on the values as they will be after this save.
-    const after = { ...before } as Record<string, number | null>;
+    const after = { ...before } as Record<string, number | string | null>;
     for (const [k, v] of next) after[k] = v;
     const inverted = (lo: string, hi: string) => after[lo] !== null && after[hi] !== null && (after[lo] as number) > (after[hi] as number);
     if (inverted('crypto.minPaymentBaisa', 'crypto.maxPaymentBaisa')) errors['crypto.maxPaymentBaisa'] = ['range_inverted'];

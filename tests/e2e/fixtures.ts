@@ -89,6 +89,21 @@ export async function placeUnpaidOrder(userId: string, variantSku: string, qty =
   return task<{ number: string }>({ task: 'placeUnpaidOrder', userId, variantSku, qty }).number;
 }
 
+/** An order whose payment waits for the team (card / carrier / crypto with no provider connected), created like the checkout does. */
+export function placeManualPaymentOrder(userId: string, variantSku: string, method: 'CARD' | 'OOREDOO' | 'OMANTEL' | 'CRYPTO' = 'CARD'): { number: string; intentId: string } {
+  return task<{ number: string; intentId: string }>({ task: 'placeManualPaymentOrder', userId, variantSku, method });
+}
+
+/** A payment as stored (status and the manual-validation metadata), read straight from the TEST database. */
+export async function paymentById(id: string) {
+  return db.paymentIntent.findUniqueOrThrow({ where: { id } });
+}
+
+/** Closes a payment a test left waiting for the team, so the queue of the shared test database stays short. */
+export async function dropPayment(id: string) {
+  await db.paymentIntent.update({ where: { id }, data: { status: 'CANCELLED' } });
+}
+
 /** A default delivery address in Muscat (the zone fixture gives it real fees). */
 export async function addMuscatAddress(userId: string, recipientName = 'E2E Tester') {
   const gov = await db.governorate.findFirstOrThrow({ where: { code: 'MA' } });

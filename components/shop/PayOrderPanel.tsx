@@ -8,6 +8,7 @@ import { cn } from '@/lib/cn';
 import { formatBaisa } from '@/lib/money';
 import { payOrderAction } from '@/app/[locale]/orders/actions';
 import { KycRequiredNotice } from '@/components/payments/KycRequiredNotice';
+import { isManualMethod } from '@/lib/payments/manual-meta';
 import type { CheckoutMethod } from './CheckoutForm';
 
 const ORDERABLE = ['WALLET', 'CARD', 'OOREDOO', 'OMANTEL', 'CRYPTO'] as const;
@@ -83,7 +84,16 @@ export function PayOrderPanel({ number, totalBaisa, methods, expiresAt }: { numb
                   {t(`methods.${m.id as Orderable}.label`)}
                   {on ? <Check size={18} aria-hidden="true" className="text-accent" /> : null}
                 </span>
-                <span className="text-sm text-muted">{m.available ? t(`methods.${m.id as Orderable}.description`) : m.reason && t.has(`reasons.${m.reason}` as never) ? t(`reasons.${m.reason as 'not_configured'}`) : t('reasons.not_configured')}</span>
+                <span className="text-sm text-muted">
+                  {m.available
+                    ? m.manual && isManualMethod(m.id)
+                      ? t(`methods.${m.id}.manual`)
+                      : t(`methods.${m.id as Orderable}.description`)
+                    : m.reason && t.has(`reasons.${m.reason}` as never)
+                      ? t(`reasons.${m.reason as 'not_configured'}`)
+                      : t('reasons.not_configured')}
+                </span>
+                {m.available && m.manual ? <span className="text-xs font-semibold text-accent">{t('manualBadge')}</span> : null}
               </button>
             </li>
           );

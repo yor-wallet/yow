@@ -27,7 +27,8 @@
     "eta": "التسليم المتوقع بحلول {date}",
     "deliveredOn": "تم التسليم في {date}",
     "more": "+{count}",
-    "view": "عرض الطلب {number}"
+    "view": "عرض الطلب {number}",
+    "paymentInProgress": "الدفع قيد المعالجة"
   },
   "loadMore": "عرض الطلبات الأقدم",
   "status": {

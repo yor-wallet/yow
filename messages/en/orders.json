@@ -27,7 +27,8 @@
     "eta": "Expected by {date}",
     "deliveredOn": "Delivered {date}",
     "more": "+{count}",
-    "view": "View order {number}"
+    "view": "View order {number}",
+    "paymentInProgress": "Payment in progress"
   },
   "loadMore": "Show older orders",
   "status": {

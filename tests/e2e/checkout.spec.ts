@@ -33,9 +33,9 @@ test.describe('checkout', () => {
     await expect(page.getByTestId('delivery-standard')).toContainText('1.500');
     await expect(page.getByTestId('payment-wallet')).toHaveAttribute('aria-checked', 'true');
     await expect(page.getByTestId('checkout-total')).toContainText('101.500');
-    // Methods that need a contract/credentials are shown disabled, with the reason, never faked.
-    await expect(page.getByTestId('payment-card')).toBeDisabled();
-    await expect(page.getByTestId('payment-card')).toContainText('Not available yet');
+    // Card has no provider connected on the test server: it is still offered, and says our team confirms it by hand.
+    await expect(page.getByTestId('payment-card')).toBeEnabled();
+    await expect(page.getByTestId('payment-card-manual')).toHaveText('Confirmed by our team');
     await expectNoHorizontalOverflow(page);
 
     // A wrong code is explained; a right one reduces the total (10% of the products only).
@@ -69,7 +69,7 @@ test.describe('checkout', () => {
     await expectNoHorizontalOverflow(page);
   });
 
-  test('a wallet balance that is too low disables the method and the order button, with the reason', async ({ page }, testInfo) => {
+  test('a wallet balance that is too low disables the wallet with the reason, and another method (confirmed by our team) is chosen instead', async ({ page }, testInfo) => {
     const product = await createCheckoutProduct(testInfo);
     const user = await createCustomer(uniqueUser(testInfo));
     await addMuscatAddress(user.id, user.fullName);
@@ -79,7 +79,9 @@ test.describe('checkout', () => {
     await gotoReady(page, '/en/checkout');
     await expect(page.getByTestId('payment-wallet')).toBeDisabled();
     await expect(page.getByTestId('payment-wallet')).toContainText('wallet balance is too low');
-    await expect(page.getByTestId('place-order')).toBeDisabled();
+    // The customer is never stuck: the next method is chosen, and the order can be placed (our team confirms the payment).
+    await expect(page.getByTestId('payment-card')).toHaveAttribute('aria-checked', 'true');
+    await expect(page.getByTestId('place-order')).toBeEnabled();
     expect(await orderCount(user.id)).toBe(0);
   });
 
@@ -161,7 +163,9 @@ test.describe('orders', () => {
     await expect(page.getByTestId('pay-panel')).toBeVisible();
     await expect(page.getByTestId('pay-method-wallet')).toBeDisabled(); // nothing in the wallet yet
     await expect(page.getByTestId('pay-method-wallet')).toContainText('too low');
-    await expect(page.getByTestId('pay-button')).toBeDisabled();
+    // Another way to pay is chosen instead (card, confirmed by our team), so the customer is never stuck.
+    await expect(page.getByTestId('pay-method-card')).toHaveAttribute('aria-checked', 'true');
+    await expect(page.getByTestId('pay-button')).toBeEnabled();
 
     await fundWallet(user.id, 500_000);
     await gotoReady(page, `/en/orders/${number}`);

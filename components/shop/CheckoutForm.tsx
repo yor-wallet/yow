@@ -14,6 +14,7 @@ import { Price } from '@/components/ui/Price';
 import { Link, usePathname, useRouter } from '@/i18n/navigation';
 import { cn } from '@/lib/cn';
 import { KycRequiredNotice } from '@/components/payments/KycRequiredNotice';
+import { isManualMethod } from '@/lib/payments/manual-meta';
 import { formatBaisa } from '@/lib/money';
 import type { GovernorateOption } from '@/lib/delivery/geo';
 import { placeOrderAction, type CheckoutErrorKey } from '@/app/[locale]/(shop)/checkout/actions';
@@ -34,7 +35,7 @@ export type CheckoutAddress = {
 };
 export type CheckoutLine = { id: string; name: string; variantLabel: string | null; qty: number; lineTotalBaisa: number; image: string | null };
 export type DeliveryChoice = { available: boolean; feeBaisa?: number; etaHours?: number; reason?: string | null };
-export type CheckoutMethod = { id: 'WALLET' | 'CARD' | 'OOREDOO' | 'OMANTEL' | 'CRYPTO' | 'FLEX' | 'GIFT_CARD'; available: boolean; reason?: string | null };
+export type CheckoutMethod = { id: 'WALLET' | 'CARD' | 'OOREDOO' | 'OMANTEL' | 'CRYPTO' | 'FLEX' | 'GIFT_CARD'; available: boolean; reason?: string | null; manual?: boolean };
 export type CheckoutQuoteView = {
   ready: boolean;
   subtotalBaisa: number;
@@ -323,7 +324,14 @@ export function CheckoutForm({
                           {tp(`methods.${m.id}.label`)}
                           {on ? <Check size={18} aria-hidden="true" className="text-accent" /> : null}
                         </span>
-                        <span className="text-sm text-muted">{m.available ? tp(`methods.${m.id}.description`) : reasonText('payment', m.reason)}</span>
+                        <span className="text-sm text-muted">
+                          {m.available ? (m.manual && isManualMethod(m.id) ? tp(`methods.${m.id}.manual`) : tp(`methods.${m.id}.description`)) : reasonText('payment', m.reason)}
+                        </span>
+                        {m.available && m.manual ? (
+                          <span className="text-xs font-semibold text-accent" data-testid={`payment-${m.id.toLowerCase()}-manual`}>
+                            {tp('manualBadge')}
+                          </span>
+                        ) : null}
                         {!m.available ? <span className="text-xs font-medium text-muted">{t('payment.unavailable')}</span> : null}
                       </button>
                     </li>

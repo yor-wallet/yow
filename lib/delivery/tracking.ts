@@ -49,7 +49,17 @@ export async function listCustomerOrders(
     },
   });
   const hasMore = rows.length > take;
-  const items = hasMore ? rows.slice(0, take) : rows;
+  const page = hasMore ? rows.slice(0, take) : rows;
+  // A payment that staff validate by hand shows as "in progress" instead of "awaiting payment".
+  const awaiting = page.filter((o) => o.status === 'PENDING_PAYMENT').map((o) => o.id);
+  const open = awaiting.length
+    ? await prisma.paymentIntent.findMany({
+        where: { orderId: { in: awaiting }, userId, status: 'PENDING', expiresAt: { gt: new Date() }, metadata: { path: ['manual', 'state'], equals: 'awaiting' } },
+        select: { orderId: true },
+      })
+    : [];
+  const inProgress = new Set(open.map((p) => p.orderId));
+  const items = page.map((o) => ({ ...o, paymentInProgress: inProgress.has(o.id) }));
   return { items, nextCursor: hasMore ? items[items.length - 1]!.id : null };
 }
 

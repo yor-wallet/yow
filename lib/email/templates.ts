@@ -179,3 +179,34 @@ export function flexDecisionMessage(opts: { locale: string | null; email: string
   const { html, text } = layout({ locale: l, title: d.title, paragraphs, button: { label: d.button, url: opts.url }, footer: FOOTER[l] });
   return { to: [{ email: opts.email, name: opts.name }], subject: d.subject, html, text, tag: 'flex-decision' };
 }
+
+const METHOD_NAME: Record<Lang, Record<string, string>> = {
+  ar: { CARD: 'بطاقة مصرفية', OOREDOO: 'أوريدو', OMANTEL: 'عُمانتل', CRYPTO: 'USDT (عملات رقمية)' },
+  en: { CARD: 'Bank card', OOREDOO: 'Ooredoo', OMANTEL: 'Omantel', CRYPTO: 'USDT (crypto)' },
+  fr: { CARD: 'Carte bancaire', OOREDOO: 'Ooredoo', OMANTEL: 'Omantel', CRYPTO: 'USDT (crypto)' },
+};
+
+/** To every staff member who can validate payments (`payments:write`): a customer started a payment that waits for validation. */
+export function manualPaymentAdminMessage(opts: {
+  locale: string | null;
+  admin: { email: string; name: string };
+  customerName: string;
+  method: string;
+  /** Formatted amount, e.g. "125.500 OMR". */
+  amount: string;
+  submittedAt: Date;
+  url: string;
+}): EmailMessage {
+  const l = lang(opts.locale);
+  const who = escapeHtml(opts.customerName);
+  const amount = escapeHtml(opts.amount);
+  const method = escapeHtml(METHOD_NAME[l][opts.method] ?? opts.method);
+  const when = escapeHtml(opts.submittedAt.toISOString().slice(0, 16).replace('T', ' ') + ' UTC');
+  const T = {
+    ar: { subject: `دفعة جديدة للتحقق: ${opts.customerName}`, title: 'دفعة جديدة للتحقق', p1: `بدأ ${who} دفعة بقيمة ${amount} (${method}) في ${when}.`, p2: 'تحقّق من وصول المبلغ، ثم اعتمد الدفعة في مركز الإدارة ليُسجَّل الدفع، أو ارفضها مع ذكر السبب. العميل يرى «قيد المعالجة» إلى حين قرارك.', button: 'مراجعة الدفعة' },
+    en: { subject: `New payment to validate: ${opts.customerName}`, title: 'New payment to validate', p1: `${who} started a payment of ${amount} (${method}) on ${when}.`, p2: 'Check that the money arrived, then validate the payment in the admin centre so it is recorded as paid, or refuse it with a reason. The customer sees “in progress” until you decide.', button: 'Review the payment' },
+    fr: { subject: `Nouveau paiement à valider : ${opts.customerName}`, title: 'Nouveau paiement à valider', p1: `${who} a lancé un paiement de ${amount} (${method}) le ${when}.`, p2: 'Vérifiez que l’argent est arrivé, puis validez le paiement dans le centre d’administration pour l’enregistrer comme payé, ou refusez-le en indiquant le motif. Le client voit « en cours » jusqu’à votre décision.', button: 'Examiner le paiement' },
+  }[l];
+  const { html, text } = layout({ locale: l, title: T.title, paragraphs: [T.p1, T.p2], button: { label: T.button, url: opts.url }, footer: FOOTER[l] });
+  return { to: [{ email: opts.admin.email, name: opts.admin.name }], subject: T.subject, html, text, tag: 'payment-manual-admin' };
+}

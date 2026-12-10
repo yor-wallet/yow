@@ -42,6 +42,16 @@ export const SETTINGS = {
   'giftcard.feeBps': { kind: 'bps', group: 'payments', default: 800, min: 0, max: 5000 } as Def<'bps', number>,
   'giftcard.requireKyc': { kind: 'int', group: 'payments', default: 0, min: 0, max: 1 } as Def<'int', number>,
   'giftcard.maxOpen': { kind: 'int', group: 'payments', default: 5, min: 1, max: 50 } as Def<'int', number>,
+  // Manual validation (docs/PAYMENTS.md §10): a method whose provider is not connected (card gateway, carrier billing,
+  // crypto addresses) is still offered. The customer only sees "in progress"; a finance administrator checks that the
+  // money arrived and validates it in Admin > Finance > Payments. Nothing is ever shown as paid before that.
+  'manual.enabled': { kind: 'int', group: 'payments', default: 1, min: 0, max: 1 } as Def<'int', number>,
+  'manual.holdHours': { kind: 'int', group: 'payments', default: 48, min: 1, max: 720 } as Def<'int', number>,
+  // What the customer must do to pay with each method (account to send to, number, link…). Shown as typed.
+  'manual.note.CARD': { kind: 'text', group: 'payments', default: null } as Def<'text', string | null>,
+  'manual.note.OOREDOO': { kind: 'text', group: 'payments', default: null } as Def<'text', string | null>,
+  'manual.note.OMANTEL': { kind: 'text', group: 'payments', default: null } as Def<'text', string | null>,
+  'manual.note.CRYPTO': { kind: 'text', group: 'payments', default: null } as Def<'text', string | null>,
   // Wallet limits (null = the built-in default of lib/wallet/limits.ts).
   'wallet.minTopUpBaisa': { kind: 'baisa', group: 'payments', default: null, min: 1, max: 100_000_000 } as Def<'baisa', number | null>,
   'wallet.maxTopUpBaisa': { kind: 'baisa', group: 'payments', default: null, min: 1, max: 100_000_000 } as Def<'baisa', number | null>,

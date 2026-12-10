@@ -152,3 +152,60 @@ Sécurités déjà en place : adresses validées, USDT officiel uniquement, mont
 - **Paiement différent du montant demandé** (frais retirés par la plateforme d'échange, montant arrondi…) : refusé et signalé à la finance, à traiter à la main.
 - **Vente de cartes cadeaux** payée en crypto : fournisseur de codes, produits numériques, règle par catégorie, commission de 5 %.
 - Tableau de bord finance (cartes à vérifier, commissions perçues, paiements USDT à rapprocher) : écran d'administration « Finance » encore à construire.
+
+## 10. Tous les moyens de paiement, validés par l'équipe en arrière-plan (ordre du 10/12/2026)
+
+**Décision du propriétaire :** tous les moyens de paiement du site sont actifs ; chaque paiement est validé par un administrateur en arrière-plan ; le client voit uniquement « en cours » (« قيد المعالجة »).
+
+**Principe (aucune migration de base de données).** Quand un moyen externe (carte, Ooredoo, Omantel, crypto) n'a **pas de prestataire branché** et que le réglage `manual.enabled` vaut 1 (valeur par défaut), le site le propose quand même, avec la mention « Confirmé par notre équipe ». Démarrer le paiement crée un `PaymentIntent` `PENDING` dont `metadata.manual` porte l'état (`awaiting`, `approved`, `rejected`, `cancelled`), la référence du client, la note de l'équipe et le nom de qui a décidé. **Un prestataire branché passe toujours avant le mode manuel** (carte Thawani, passerelles Ooredoo/Omantel, adresses crypto).
+
+**Parcours du client**
+1. Au paiement d'une commande, d'une mensualité FLEX ou d'une recharge du portefeuille, il choisit le moyen ; il arrive sur `/pay/<id>` : titre « En cours », consignes écrites par le propriétaire (ou phrase neutre « notre équipe vous contactera… »), équivalent en USDT pour la crypto.
+2. Il peut envoyer **la référence de son paiement** (numéro de virement, téléphone utilisé…). Elle est **définitive** : même valeur = sans effet, valeur différente = refusée. L'envoi prolonge la réservation de la commande (`manual.holdHours`, 48 h par défaut).
+3. Avant d'avoir envoyé une référence, il peut **choisir un autre moyen** (le paiement est annulé).
+4. Tant que l'équipe n'a pas décidé, la commande affiche « Paiement en cours » (jamais « payée ») et le panneau de paiement est remplacé par un lien vers la page du paiement.
+5. Refus : la page indique le motif écrit par l'équipe ; la commande reste réservée et peut être payée autrement.
+
+**Parcours de l'équipe** (Administration › Finance › **Paiements à valider**, `/admin/finance/payments`)
+- File **À valider** (les plus anciens d'abord, 100 maximum affichés, le nombre total est indiqué), puis **Validés**, **Refusés**, **Clos** (expirés ou annulés).
+- Fiche d'un paiement : montant exact, équivalent USDT, référence du client, client (identité vérifiée ou non), commande liée.
+- **Valider** : il faut cocher « j'ai vérifié que {montant} est bien arrivé ». Le montant crédité est celui du paiement (jamais un montant saisi à la main). La commande est payée, le portefeuille crédité ou la mensualité réglée ; le client est notifié.
+- **Refuser** : un motif d'au moins 3 caractères est obligatoire ; rien n'est crédité.
+- **Lien de paiement** : l'équipe peut joindre un lien https sécurisé (par exemple une page de paiement par carte hébergée) ; le client voit un bouton pour continuer. Le paiement doit **quand même** être validé ici.
+- Droits : lecture pour SUPPORT, FINANCE, ADMIN, SUPERADMIN ; décision pour FINANCE, ADMIN, SUPERADMIN. **On ne valide jamais son propre paiement** (`self_review`).
+- Un paiement expiré ou annulé peut encore être validé si l'argent est réellement arrivé : la commande est rétablie si le stock le permet, sinon le montant est crédité au portefeuille du client (`creditedToWallet`). Un paiement **refusé** est définitif.
+
+**Garde-fous**
+- Jamais de numéro de carte ni de CVV saisi sur nos pages : la carte passe uniquement par un **lien hébergé** joint par l'équipe ou par Thawani.
+- Jamais de code OTP relayé pour Omantel/Ooredoo : virement manuel et vérification par l'équipe.
+- Jamais « payé » avant la validation réelle ; aucun paiement simulé.
+- 5 paiements manuels ouverts au maximum par client (`too_many_pending`), pour éviter de bloquer du stock.
+- FLEX et carte cadeau ne sont jamais en mode manuel (la carte cadeau a déjà sa propre vérification).
+- La crypto garde ses règles : interrupteur `crypto.enabled` et vérification d'identité (`crypto.requireKyc`, 1 par défaut).
+
+**Réglages** (Administration › Réglages › Paiements, section « Validation par l'équipe » en tête)
+| Réglage | Effet | Défaut |
+|---|---|---|
+| `manual.enabled` | Propose les moyens sans prestataire, validés à la main | 1 |
+| `manual.holdHours` | Durée de réservation (commande) et de validité du paiement | 48 h |
+| `manual.note.CARD` / `OOREDOO` / `OMANTEL` / `CRYPTO` | Consignes montrées au client (adresse, numéro de compte, marche à suivre) | vide : phrase neutre |
+| `crypto.enabled` | Interrupteur général de la crypto | 0 : **à mettre à 1 en production** |
+
+**À faire par le propriétaire pour que le client sache quoi payer :** renseigner une consigne par moyen (numéro Ooredoo/Omantel du commerce, marche à suivre pour la carte) ; sans consigne le client lit « notre équipe vous contactera… ».
+
+**Limites connues**
+- Le refus prévient le client **dans l'application** (notification) ; pas encore d'e-mail au client.
+- Pas de rappel automatique à l'équipe si un paiement attend depuis longtemps (la file est triée du plus ancien au plus récent).
+- Les montants reçus ne sont pas rapprochés automatiquement d'un relevé bancaire.
+
+**Où est le code**
+| Sujet | Fichiers |
+|---|---|
+| Règles pures (états, durée, consignes, lien sûr) | `lib/payments/manual-meta.ts` |
+| Ouverture du paiement manuel, plafond par client | `lib/payments/core.ts` (`launchManual`, `assertManualCapacity`), `lib/payments/registry.ts` |
+| Validation, refus, lien, référence, annulation, file | `lib/payments/manual-review.ts` |
+| Notifications et e-mail de l'équipe | `lib/payments/manual-notify.ts`, `lib/email/templates.ts` |
+| Écrans de l'équipe | `app/[locale]/admin/finance/payments/*` |
+| Pages du client | `components/payments/ManualPayPanel.tsx`, `components/payments/PaymentStatus.tsx`, `app/[locale]/pay/[intentId]/actions.ts`, `app/[locale]/orders/*` |
+| Réglages | `lib/admin/settings.ts`, `lib/admin/payment-settings.ts`, `app/[locale]/admin/site/settings/page.tsx` |
+| Tests | `tests/unit/manual-payments.test.ts`, `tests/unit/payments-settings.test.ts`, `tests/e2e/manual-payments.spec.ts` |

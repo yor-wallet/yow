@@ -18,6 +18,8 @@ export type PaymentMethodStatus = {
   available: boolean;
   /** Machine-readable reason when unavailable, e.g. `not_configured`, `kyc_required`, `insufficient_balance`. */
   reason?: string | null;
+  /** Usable without a connected provider: the payment stays "in progress" until staff validate it. */
+  manual?: boolean;
 };
 
 export type StartOrderPaymentResult =
@@ -25,7 +27,7 @@ export type StartOrderPaymentResult =
   | { status: 'redirect'; url: string; intentId: string }
   /** Confirmed synchronously (e.g. wallet balance) — the order is already PAID. */
   | { status: 'succeeded'; intentId: string }
-  /** Waiting for an asynchronous confirmation (webhook / admin verification). */
+  /** Waiting for an asynchronous confirmation (webhook / admin verification). The customer is sent to `/pay/<intentId>`. */
   | { status: 'pending'; intentId: string }
   /** `reason` = money module error code (insufficient_balance, method_unavailable, order_already_paid…). */
   | { status: 'failed'; reason: string; intentId: string | null };

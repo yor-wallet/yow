@@ -43,10 +43,10 @@
   },
   "status": {
     "confirmed": "مؤكَّد",
-    "pending": "قيد الانتظار",
+    "pending": "قيد المعالجة",
     "rejected": "مرفوض",
-    "underReview": "قيد المراجعة",
-    "submitted": "بانتظار التحقق",
+    "underReview": "قيد المعالجة",
+    "submitted": "قيد المعالجة",
     "failed": "فشل",
     "cancelled": "ملغى",
     "expired": "منتهي الصلاحية"

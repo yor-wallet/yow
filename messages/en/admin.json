@@ -279,7 +279,10 @@
     "pricesSaved": "Prices and stock saved",
     "importChecked": "File checked — nothing saved yet",
     "importApplied": "Prices and stock updated",
-    "verifiedApplied": "Verified catalogue applied"
+    "verifiedApplied": "Verified catalogue applied",
+    "manualApproved": "Payment validated",
+    "manualRejected": "Payment refused",
+    "manualLink": "Link sent to the customer"
   },
   "errors": {
     "forbidden": "You do not have permission to do this.",
@@ -348,7 +351,9 @@
       "range_inverted": "The maximum must not be below the minimum.",
       "kyc_notes_required": "Write a message to the customer (at least 3 characters).",
       "kyc_docs_required": "Tick at least one document to ask for.",
-      "promotion_in_use": "An order already used this promotion: switch it off instead of deleting it."
+      "promotion_in_use": "An order already used this promotion: switch it off instead of deleting it.",
+      "confirm_required": "Tick the box to confirm that the money was received.",
+      "payment_link_invalid": "Use a secure link that starts with https://"
     },
     "proposal_not_open": "This proposal was already decided.",
     "proposal_no_action": "This proposal has no action to apply.",
@@ -376,6 +381,14 @@
       "kyc_required": "The customer’s identity must be verified before approving.",
       "not_found": "This application no longer exists.",
       "forbidden": "You do not have permission to decide instalment applications."
+    },
+    "manualpay": {
+      "self_review": "You cannot handle your own payment.",
+      "already_decided": "A decision was already recorded for this payment.",
+      "payment_not_pending": "This payment can no longer be changed.",
+      "invalid_input": "This payment is not one that is validated by hand.",
+      "not_found": "This payment no longer exists.",
+      "forbidden": "You do not have permission to validate payments."
     }
   },
   "filters": {
@@ -832,7 +845,46 @@
           "label": "Maximum wallet balance",
           "hint": "Empty = 2,000.000 OMR."
         }
+      },
+      "manual": {
+        "enabled": {
+          "label": "Validate payments by hand",
+          "hint": "On: every method without a connected provider is offered and checked by your team. Off: those methods are hidden from customers."
+        },
+        "holdHours": {
+          "label": "Keep the order for (hours)",
+          "hint": "How long the items stay reserved while your team checks a payment. 48 by default."
+        },
+        "note": {
+          "CARD": {
+            "label": "Instructions: card",
+            "hint": "Shown to the customer after choosing card, for example how you will send the secure payment link. Empty: “our team will contact you”."
+          },
+          "OOREDOO": {
+            "label": "Instructions: Ooredoo",
+            "hint": "For example the number to pay and the reference to quote. Empty: “our team will contact you”."
+          },
+          "OMANTEL": {
+            "label": "Instructions: Omantel",
+            "hint": "For example the number to pay and the reference to quote. Empty: “our team will contact you”."
+          },
+          "CRYPTO": {
+            "label": "Instructions: crypto",
+            "hint": "Give the USDT address and network to use. The customer sees the USDT equivalent next to it. Crypto must also be switched on below."
+          }
+        }
       }
+    },
+    "manual": {
+      "title": "Payments validated by our team",
+      "description": "Card, Ooredoo, Omantel and crypto stay available even before their provider is connected. The customer sees “in progress”; your finance team checks the money and validates each payment in Finance › Payments. A connected provider always takes over automatically.",
+      "modesTitle": "How each method runs now",
+      "mode": {
+        "live": "Provider connected: confirmed automatically",
+        "manual": "Validated by your team",
+        "off": "Not offered"
+      },
+      "cryptoOff": "Not offered: switch crypto on in the section below"
     }
   },
   "kyc": {
@@ -1070,5 +1122,68 @@
     "decided": "Decision",
     "byPartner": "financing partner",
     "alreadyDecided": "A decision was already recorded."
+  },
+  "payments": {
+    "title": "Payments to validate",
+    "subtitle": "Card, Ooredoo, Omantel and crypto payments that your team checks by hand. Customers only see “in progress” until you decide.",
+    "detailTitle": "Payment to validate",
+    "tabsLabel": "Payment status",
+    "tab": {
+      "awaiting": "To validate",
+      "approved": "Validated",
+      "rejected": "Refused",
+      "closed": "Closed"
+    },
+    "empty": {
+      "awaiting": "No payment is waiting for validation.",
+      "approved": "No payment validated yet.",
+      "rejected": "No payment refused.",
+      "closed": "No expired or cancelled payment."
+    },
+    "purpose": {
+      "TOPUP": "Wallet top-up",
+      "ORDER": "Order",
+      "INSTALLMENT": "FLEX instalment"
+    },
+    "openedAt": "Opened {date}",
+    "referenceSent": "Customer reference: {reference}",
+    "payment": "Payment",
+    "method": "Method",
+    "amount": "Amount",
+    "purposeLabel": "For",
+    "order": "Order",
+    "openedLabel": "Opened",
+    "expiresLabel": "Held until",
+    "usdtLabel": "Equivalent to receive",
+    "referenceLabel": "Reference sent by the customer",
+    "noReference": "None yet",
+    "linkCurrent": "Payment link sent to the customer",
+    "customer": "Customer",
+    "name": "Name",
+    "email": "E-mail",
+    "phone": "Phone",
+    "identity": "Identity check",
+    "accountSince": "Account created",
+    "decision": "Decision",
+    "decidedBy": "Decided",
+    "reviewNote": "Reason given to the customer",
+    "creditedToWallet": "The order could no longer be paid, so the amount was credited to the customer's wallet.",
+    "alreadyDecided": "A decision is already recorded for this payment.",
+    "own": "This is your own payment: another administrator must handle it.",
+    "readOnly": "You can look at this payment but not decide on it.",
+    "late": "This payment expired or was closed. If the money really arrived you can still validate it: the order is paid, or the amount goes to the customer's wallet if the order can no longer be paid.",
+    "approve": "Validate payment",
+    "approveText": "Validate only once you have seen {amount} arrive. The customer is notified and the order is marked as paid.",
+    "confirmedLabel": "I checked that {amount} was received",
+    "reject": "Refuse payment",
+    "rejectText": "The customer is told the payment could not be confirmed. Nothing is credited.",
+    "noteLabel": "Reason shown to the customer",
+    "noteHint": "Short and polite, for example “We did not receive the transfer”.",
+    "linkTitle": "Payment link",
+    "linkText": "Send a secure payment link (for example a hosted card page). The customer sees a button to continue to it. The payment still has to be validated here.",
+    "linkLabel": "Secure link (https)",
+    "linkSend": "Send link",
+    "cappedOldest": "Showing the {shown} oldest of {total} payments. The others appear as you validate these.",
+    "cappedLatest": "Showing the latest {shown} of {total} payments."
   }
 }

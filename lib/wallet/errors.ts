@@ -29,6 +29,7 @@ export const MONEY_ERROR_STATUS = {
   provider_error: 502,
   provider_ref_mismatch: 409,
   payment_not_pending: 409,
+  too_many_pending: 409,
   // gift cards
   duplicate_code: 409,
   invalid_image: 422,

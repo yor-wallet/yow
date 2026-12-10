@@ -35,6 +35,18 @@
     "flexStarted": {
       "title": "Plan DOOM FLEX confirmé",
       "body": "Votre première échéance de {amount} est réglée. La commande {number} est en préparation."
+    },
+    "manualPaymentPending": {
+      "title": "Paiement à valider",
+      "body": "{customer} a lancé un paiement de {amount}. Vérifiez que l’argent est arrivé, puis validez-le."
+    },
+    "paymentRejected": {
+      "title": "Paiement non confirmé",
+      "body": "Nous n’avons pas pu confirmer votre paiement. Ouvrez-le pour en connaître la raison et réessayer."
+    },
+    "paymentLinkReady": {
+      "title": "Votre lien de paiement est prêt",
+      "body": "Ouvrez votre paiement pour continuer vers la page de paiement sécurisée."
     }
   },
   "methods": {
@@ -44,19 +56,23 @@
     },
     "CARD": {
       "label": "Carte bancaire",
-      "description": "Visa ou Mastercard via notre passerelle de paiement sécurisée."
+      "description": "Visa ou Mastercard via notre passerelle de paiement sécurisée.",
+      "manual": "Payez par carte. Notre équipe vous envoie un lien de paiement sécurisé et confirme votre paiement."
     },
     "OOREDOO": {
       "label": "Ooredoo",
-      "description": "Le montant est ajouté à votre facture mobile Ooredoo."
+      "description": "Le montant est ajouté à votre facture mobile Ooredoo.",
+      "manual": "Payez avec Ooredoo. Notre équipe confirme votre paiement dès sa réception."
     },
     "OMANTEL": {
       "label": "Omantel",
-      "description": "Le montant est ajouté à votre facture mobile Omantel."
+      "description": "Le montant est ajouté à votre facture mobile Omantel.",
+      "manual": "Payez avec Omantel. Notre équipe confirme votre paiement dès sa réception."
     },
     "CRYPTO": {
       "label": "USDT (crypto)",
-      "description": "Envoyez des USDT sur Tron, BNB Smart Chain ou Ethereum — vérifiés sur la blockchain."
+      "description": "Envoyez des USDT sur Tron, BNB Smart Chain ou Ethereum — vérifiés sur la blockchain.",
+      "manual": "Envoyez des USDT. Notre équipe vérifie le virement et confirme votre paiement."
     },
     "FLEX": {
       "label": "DOOM FLEX",
@@ -111,7 +127,8 @@
     "installment_not_payable": "Cette échéance ne peut pas être payée (elle l'est peut-être déjà).",
     "too_many_open": "Plusieurs de vos cartes cadeaux attendent déjà une vérification. Merci de patienter.",
     "rate_limited": "Trop de tentatives. Patientez un instant puis réessayez.",
-    "unauthenticated": "Votre session a expiré. Reconnectez-vous."
+    "unauthenticated": "Votre session a expiré. Reconnectez-vous.",
+    "too_many_pending": "Plusieurs de vos paiements attendent déjà notre équipe. Patientez jusqu’à leur confirmation."
   },
   "pay": {
     "title": "Payer cette commande",
@@ -123,7 +140,10 @@
     "pending": "Votre paiement est en cours de vérification. Nous le confirmerons dès sa réception.",
     "succeeded": "Paiement confirmé. Merci !",
     "retry": "Réessayer",
-    "minimum": "Minimum {amount}"
+    "minimum": "Minimum {amount}",
+    "inProgressTitle": "Paiement en cours",
+    "inProgressText": "Notre équipe vérifie votre paiement. Nous vous préviendrons dès sa confirmation.",
+    "inProgressLink": "Voir mon paiement"
   },
   "status": {
     "metaTitle": "Statut du paiement",
@@ -156,7 +176,8 @@
       "provider_declined": "Le paiement a été refusé par le prestataire.",
       "cancelled": "Le paiement a été annulé.",
       "expired": "La session de paiement a expiré avant d'être finalisée.",
-      "generic": "Le paiement n'a pas abouti. Rien n'a été crédité."
+      "generic": "Le paiement n'a pas abouti. Rien n'a été crédité.",
+      "manual_rejected": "Notre équipe n’a pas pu confirmer ce paiement. Rien n’a été crédité."
     },
     "actions": {
       "wallet": "Aller à mon portefeuille",
@@ -164,6 +185,35 @@
       "flex": "Voir mon plan FLEX",
       "retryTopUp": "Nouvelle recharge",
       "receipt": "Voir le reçu"
+    },
+    "manual": {
+      "title": "En cours",
+      "text": "Notre équipe vérifie votre paiement {provider}. Nous vous préviendrons dès sa confirmation — vous pouvez quitter cette page sans risque.",
+      "howTitle": "Comment payer",
+      "fallback": {
+        "CARD": "Notre équipe vous contactera sur le téléphone ou l’e-mail de votre compte pour vous envoyer un lien de paiement sécurisé par carte.",
+        "OOREDOO": "Notre équipe vous contactera sur le téléphone ou l’e-mail de votre compte avec les détails pour payer via Ooredoo.",
+        "OMANTEL": "Notre équipe vous contactera sur le téléphone ou l’e-mail de votre compte avec les détails pour payer via Omantel.",
+        "CRYPTO": "Notre équipe vous contactera avec l’adresse USDT et le réseau à utiliser. Envoyez l’équivalent indiqué ci-dessous."
+      },
+      "usdt": "Équivalent à envoyer : {usdt} USDT",
+      "referenceLabel": "Référence de votre paiement (facultatif)",
+      "referenceHint": "Numéro de virement, numéro de téléphone utilisé ou derniers chiffres. Cela aide notre équipe à retrouver votre paiement plus vite.",
+      "referenceSend": "Envoyer la référence",
+      "referenceSent": "Référence reçue : {reference}. Notre équipe la vérifie.",
+      "reserved": "Votre commande est réservée jusqu’à {time}.",
+      "cancel": "Choisir un autre moyen",
+      "cancelHint": "Seulement si vous n’avez encore rien envoyé.",
+      "rejectedReason": "Motif : {note}",
+      "rejectedNext": "Vous pouvez encore payer cette commande avec un autre moyen tant qu’elle est réservée.",
+      "errors": {
+        "invalid_input": "Saisissez une référence de 3 à 120 caractères.",
+        "payment_not_pending": "Ce paiement n'est plus en attente. Actualisez la page.",
+        "forbidden": "Vous avez déjà envoyé une référence : notre équipe doit d’abord traiter ce paiement.",
+        "rate_limited": "Trop de tentatives. Patientez quelques minutes.",
+        "unauthenticated": "Votre session a expiré. Reconnectez-vous.",
+        "generic": "Impossible d'enregistrer. Réessayez."
+      }
     }
   },
   "crypto": {
@@ -221,5 +271,6 @@
     "title": "Vérifiez votre identité pour payer en crypto",
     "text": "Envoyez une photo de votre pièce d’identité et un selfie. Dès que notre équipe les a validés, le paiement en crypto est débloqué pour votre compte.",
     "cta": "Vérifier mon identité"
-  }
+  },
+  "manualBadge": "Confirmé par notre équipe"
 }

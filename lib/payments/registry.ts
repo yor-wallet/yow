@@ -1,7 +1,8 @@
 import { prisma, type Db } from '@/lib/db';
 import { getWalletLimits } from '@/lib/wallet/limits';
-import { getSettings } from '@/lib/admin/settings';
+import { getSettings, type SettingsMap } from '@/lib/admin/settings';
 import { methodPolicyReason } from './policy';
+import { MANUAL_METHODS, methodMode, type ManualMethodId } from './manual-meta';
 import { thawaniAdapter } from './adapters/thawani';
 import { omantelAdapter, ooredooAdapter } from './adapters/carrier';
 import { cryptoAdapter } from './adapters/crypto';
@@ -33,6 +34,11 @@ export function getAdapter(id: ExternalProviderId): ProviderAdapter {
   return ADAPTERS[id];
 }
 
+/** How each method that staff can validate by hand runs right now (shown in Admin › Settings › Payments). */
+export function manualMethodModes(settings: Pick<SettingsMap, 'manual.enabled'>): Record<ManualMethodId, 'live' | 'manual' | 'off'> {
+  return Object.fromEntries(MANUAL_METHODS.map((m) => [m, methodMode(m, ADAPTERS[m].isConfigured(), settings)])) as Record<ManualMethodId, 'live' | 'manual' | 'off'>;
+}
+
 export function getAdapterBySlug(slug: string): ProviderAdapter | null {
   return Object.values(ADAPTERS).find((a) => a.slug === slug) ?? null;
 }
@@ -44,7 +50,7 @@ export const METHODS_BY_PURPOSE: Record<PaymentPurposeKey, readonly PaymentMetho
   INSTALLMENT: ['WALLET', 'CRYPTO'],
 };
 
-function option(id: PaymentMethodId, available: boolean, reason?: UnavailableReason, minAmountBaisa?: number): PaymentMethodOption {
+function option(id: PaymentMethodId, available: boolean, reason?: UnavailableReason, minAmountBaisa?: number, manual = false): PaymentMethodOption {
   return {
     id,
     available,
@@ -52,6 +58,7 @@ function option(id: PaymentMethodId, available: boolean, reason?: UnavailableRea
     labelKey: `methods.${id}.label`,
     descriptionKey: `methods.${id}.description`,
     ...(minAmountBaisa ? { minAmountBaisa } : {}),
+    ...(available && manual ? { manual: true } : {}),
   };
 }
 
@@ -98,7 +105,10 @@ export async function listPaymentMethods(context: PaymentContext, db: Db = prism
         return option(id, false, 'flex_apply_from_product');
       default: {
         const adapter = ADAPTERS[id as ExternalProviderId];
-        if (!adapter.isConfigured()) return option(id, false, adapter.unavailableReason, adapter.minAmountBaisa);
+        // Provider connected → automatic confirmation. Not connected → manual validation by staff (when switched on).
+        const mode = methodMode(id, adapter.isConfigured(), settings);
+        if (mode === 'off') return option(id, false, adapter.unavailableReason, adapter.minAmountBaisa);
+        const manual = mode === 'manual';
         if (id === 'CRYPTO' && policy.CRYPTO) return option(id, false, policy.CRYPTO, adapter.minAmountBaisa);
         if (purpose === 'TOPUP' && limits) {
           if (amount > 0 && amount < limits.minTopUpBaisa) return option(id, false, 'amount_below_minimum', adapter.minAmountBaisa);
@@ -107,7 +117,7 @@ export async function listPaymentMethods(context: PaymentContext, db: Db = prism
         if (adapter.minAmountBaisa && amount > 0 && amount < adapter.minAmountBaisa) {
           return option(id, false, 'amount_below_minimum', adapter.minAmountBaisa);
         }
-        return option(id, true, undefined, adapter.minAmountBaisa);
+        return option(id, true, undefined, adapter.minAmountBaisa, manual);
       }
     }
   });

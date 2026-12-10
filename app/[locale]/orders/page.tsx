@@ -13,6 +13,7 @@ import { buttonClasses } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Price } from '@/components/ui/Price';
 import { OrderStatusBadge } from '@/components/delivery/StatusBadges';
+import { Badge } from '@/components/ui/Badge';
 import { ShopImage } from '@/components/shop/ShopImage';
 import { NoImage } from '@/components/shop/NoImage';
 
@@ -119,7 +120,13 @@ export default async function OrdersPage({ params, searchParams }: Props) {
                 >
                   <span className="flex flex-wrap items-center justify-between gap-2">
                     <span className="font-bold tabular-nums [unicode-bidi:isolate]">{o.number}</span>
-                    <OrderStatusBadge status={o.status} />
+                    {o.paymentInProgress ? (
+                      <Badge variant="info" data-status="PAYMENT_IN_PROGRESS" data-testid="order-payment-in-progress">
+                        {t('card.paymentInProgress')}
+                      </Badge>
+                    ) : (
+                      <OrderStatusBadge status={o.status} />
+                    )}
                   </span>
                   <span className="flex items-center gap-2">
                     {o.items.map((it) => {

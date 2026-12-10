@@ -10,6 +10,7 @@ import { prisma } from '@/lib/db';
 import { createUser } from '@/lib/auth/service';
 import { addItem } from '@/lib/cart/store';
 import { placeOrder } from '@/lib/orders/place';
+import { getPaymentPort } from '@/lib/orders/payments';
 import { expectedMicro, formatUsdt } from '@/lib/payments/onchain/amount';
 import { emailVerificationUrl } from '@/lib/auth/email-verification';
 import { submitGiftCard } from '@/lib/payments/giftcards';
@@ -26,7 +27,8 @@ type Task =
   | { task: 'createGiftCard'; userId: string; code: string; value: string }
   | { task: 'createFlexApplication'; userId: string; variantSku: string; months: number }
   | { task: 'emailVerifyUrl'; userId: string }
-  | { task: 'placeUnpaidOrder'; userId: string; variantSku: string; qty: number };
+  | { task: 'placeUnpaidOrder'; userId: string; variantSku: string; qty: number }
+  | { task: 'placeManualPaymentOrder'; userId: string; variantSku: string; method: 'CARD' | 'OOREDOO' | 'OMANTEL' | 'CRYPTO' };
 
 async function run(t: Task): Promise<unknown> {
   switch (t.task) {
@@ -130,6 +132,18 @@ async function run(t: Task): Promise<unknown> {
         locale: 'en',
       });
       return { number: placed.number };
+    }
+    case 'placeManualPaymentOrder': {
+      // An order whose payment waits for the team, created exactly like the checkout does (place the order, then start the payment).
+      const variant = await prisma.productVariant.findUniqueOrThrow({ where: { sku: t.variantSku }, select: { id: true } });
+      const address = await prisma.address.findFirstOrThrow({ where: { userId: t.userId, isDefault: true } });
+      const added = await addItem({ userId: t.userId }, variant.id, 1);
+      if (!added.ok) throw new Error(`addItem failed: ${added.error}`);
+      const key = `e2e${Date.now().toString(36)}${Math.random().toString(36).slice(2, 12)}`;
+      const placed = await placeOrder({ userId: t.userId, idempotencyKey: key, addressId: address.id, deliveryType: 'STANDARD', paymentMethod: t.method, locale: 'en' });
+      const started = await getPaymentPort().startOrderPayment(placed.orderId, t.method, { userId: t.userId, idempotencyKey: `${key}-pay`, locale: 'en' });
+      if (started.status !== 'pending') throw new Error(`expected a payment waiting for the team, got ${started.status}`);
+      return { number: placed.number, intentId: started.intentId };
     }
   }
 }

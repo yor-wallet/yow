@@ -43,10 +43,10 @@
   },
   "status": {
     "confirmed": "Confirmed",
-    "pending": "Pending",
+    "pending": "In progress",
     "rejected": "Rejected",
-    "underReview": "Under review",
-    "submitted": "Awaiting verification",
+    "underReview": "In progress",
+    "submitted": "In progress",
     "failed": "Failed",
     "cancelled": "Cancelled",
     "expired": "Expired"

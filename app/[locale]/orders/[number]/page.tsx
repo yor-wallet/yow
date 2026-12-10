@@ -20,6 +20,7 @@ import { Price } from '@/components/ui/Price';
 import { HandoverCode } from '@/components/delivery/HandoverCode';
 import { ShipmentTimeline } from '@/components/delivery/ShipmentTimeline';
 import { OrderStatusBadge } from '@/components/delivery/StatusBadges';
+import { Badge } from '@/components/ui/Badge';
 import { CancelOrderButton } from '@/components/shop/CancelOrderButton';
 import { PayOrderPanel } from '@/components/shop/PayOrderPanel';
 import { ShopImage } from '@/components/shop/ShopImage';
@@ -34,7 +35,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
-const PAY_ERRORS = new Set(['invalid_input', 'invalid_amount', 'amount_below_minimum', 'amount_above_maximum', 'method_unavailable', 'idempotency_key_reused', 'idempotency_conflict', 'insufficient_balance', 'wallet_frozen', 'not_found', 'forbidden', 'order_not_payable', 'order_already_paid', 'provider_unavailable', 'provider_error']);
+const PAY_ERRORS = new Set(['invalid_input', 'invalid_amount', 'amount_below_minimum', 'amount_above_maximum', 'method_unavailable', 'idempotency_key_reused', 'idempotency_conflict', 'insufficient_balance', 'wallet_frozen', 'not_found', 'forbidden', 'order_not_payable', 'order_already_paid', 'too_many_pending', 'provider_unavailable', 'provider_error']);
 
 export default async function OrderPage({ params, searchParams }: Props) {
   const { locale: rawLocale, number } = await params;
@@ -60,9 +61,18 @@ export default async function OrderPage({ params, searchParams }: Props) {
         select: { id: true, installments: { where: { sequence: 1 }, select: { amountBaisa: true } } },
       })
     : null;
+  // Money sent and waiting for the team's validation: the customer only sees "in progress" (and the way back to the payment page).
+  const openManual =
+    awaiting && !flexPlan
+      ? await prisma.paymentIntent.findFirst({
+          where: { orderId: order.id, userId: session.user.id, status: 'PENDING', expiresAt: { gt: new Date() }, metadata: { path: ['manual', 'state'], equals: 'awaiting' } },
+          orderBy: { createdAt: 'desc' },
+          select: { id: true },
+        })
+      : null;
   const methods =
-    awaiting && reservation && !flexPlan
-      ? (await getPaymentPort().listPaymentMethods({ userId: session.user.id, amountBaisa: order.totalBaisa })).map((m) => ({ id: m.id, available: m.available, reason: m.reason ?? null }))
+    awaiting && reservation && !flexPlan && !openManual
+      ? (await getPaymentPort().listPaymentMethods({ userId: session.user.id, amountBaisa: order.totalBaisa })).map((m) => ({ id: m.id, available: m.available, reason: m.reason ?? null, ...(m.manual ? { manual: true } : {}) }))
       : [];
 
   const paid = one(sp.paid) === '1';
@@ -114,13 +124,26 @@ export default async function OrderPage({ params, searchParams }: Props) {
               {order.number}
             </p>
           </div>
-          <OrderStatusBadge status={order.status} className="text-sm" />
+          {openManual ? (
+            <Badge variant="info" className="text-sm" data-status="PAYMENT_IN_PROGRESS" data-testid="order-payment-in-progress">
+              {tp('pay.inProgressTitle')}
+            </Badge>
+          ) : (
+            <OrderStatusBadge status={order.status} className="text-sm" />
+          )}
         </div>
 
         {awaiting ? (
           <>
-            <p className="text-sm text-muted">{t('awaitingPayment')}</p>
-            {flexPlan ? (
+            <p className="text-sm text-muted">{openManual ? tp('pay.inProgressText') : t('awaitingPayment')}</p>
+            {openManual ? (
+              <div className="flex flex-col gap-3 rounded-card border-2 border-yellow/70 bg-surface p-4 shadow-card sm:p-5" data-testid="payment-in-progress">
+                <p className="font-semibold">{tp('pay.inProgressTitle')}</p>
+                <Link href={`/pay/${openManual.id}`} className={buttonClasses({ variant: 'accent', size: 'lg', className: 'self-start' })} data-testid="payment-in-progress-link">
+                  {tp('pay.inProgressLink')}
+                </Link>
+              </div>
+            ) : flexPlan ? (
               <div className="flex flex-col gap-3 rounded-card border-2 border-yellow/70 bg-surface p-4 shadow-card sm:p-5" data-testid="flex-order-awaiting">
                 <p className="font-medium">{t('flexAwaiting', { amount: formatBaisa(flexPlan.installments[0]?.amountBaisa ?? 0, locale) })}</p>
                 <Link href={`/flex/${flexPlan.id}`} className={buttonClasses({ variant: 'accent', size: 'lg', className: 'self-start' })}>

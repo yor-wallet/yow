@@ -35,6 +35,18 @@
     "flexStarted": {
       "title": "DOOM FLEX plan confirmed",
       "body": "Your first instalment of {amount} was paid. Order {number} is now being prepared."
+    },
+    "manualPaymentPending": {
+      "title": "Payment to validate",
+      "body": "{customer} started a payment of {amount}. Check that the money arrived, then validate it."
+    },
+    "paymentRejected": {
+      "title": "Payment not confirmed",
+      "body": "We could not confirm your payment. Open it to see why and to try again."
+    },
+    "paymentLinkReady": {
+      "title": "Your payment link is ready",
+      "body": "Open your payment to continue to the secure payment page."
     }
   },
   "methods": {
@@ -44,19 +56,23 @@
     },
     "CARD": {
       "label": "Bank card",
-      "description": "Visa or Mastercard through our secure payment gateway."
+      "description": "Visa or Mastercard through our secure payment gateway.",
+      "manual": "Pay by card. Our team sends you a secure payment link and confirms your payment."
     },
     "OOREDOO": {
       "label": "Ooredoo",
-      "description": "Charge the amount to your Ooredoo mobile bill."
+      "description": "Charge the amount to your Ooredoo mobile bill.",
+      "manual": "Pay with Ooredoo. Our team confirms your payment as soon as it is received."
     },
     "OMANTEL": {
       "label": "Omantel",
-      "description": "Charge the amount to your Omantel mobile bill."
+      "description": "Charge the amount to your Omantel mobile bill.",
+      "manual": "Pay with Omantel. Our team confirms your payment as soon as it is received."
     },
     "CRYPTO": {
       "label": "USDT (crypto)",
-      "description": "Send USDT on Tron, BNB Smart Chain or Ethereum — checked on the blockchain."
+      "description": "Send USDT on Tron, BNB Smart Chain or Ethereum — checked on the blockchain.",
+      "manual": "Send USDT. Our team checks the transfer and confirms your payment."
     },
     "FLEX": {
       "label": "DOOM FLEX",
@@ -111,7 +127,8 @@
     "installment_not_payable": "This instalment cannot be paid (it may already be paid).",
     "too_many_open": "You already have several gift cards awaiting verification. Please wait for them to be processed.",
     "rate_limited": "Too many attempts. Please wait a moment and try again.",
-    "unauthenticated": "Your session expired. Sign in again."
+    "unauthenticated": "Your session expired. Sign in again.",
+    "too_many_pending": "You already have several payments waiting for our team. Please wait for them to be confirmed."
   },
   "pay": {
     "title": "Pay for this order",
@@ -123,7 +140,10 @@
     "pending": "Your payment is being verified. We will confirm it as soon as it is received.",
     "succeeded": "Payment confirmed. Thank you!",
     "retry": "Try again",
-    "minimum": "Minimum {amount}"
+    "minimum": "Minimum {amount}",
+    "inProgressTitle": "Payment in progress",
+    "inProgressText": "Our team is checking your payment. We will notify you as soon as it is confirmed.",
+    "inProgressLink": "See my payment"
   },
   "status": {
     "metaTitle": "Payment status",
@@ -156,7 +176,8 @@
       "provider_declined": "The payment was declined by the provider.",
       "cancelled": "The payment was cancelled.",
       "expired": "The payment session expired before it was completed.",
-      "generic": "The payment was not completed. Nothing was credited."
+      "generic": "The payment was not completed. Nothing was credited.",
+      "manual_rejected": "Our team could not confirm this payment. Nothing was credited."
     },
     "actions": {
       "wallet": "Go to my wallet",
@@ -164,6 +185,35 @@
       "flex": "View my FLEX plan",
       "retryTopUp": "Start a new top-up",
       "receipt": "View receipt"
+    },
+    "manual": {
+      "title": "In progress",
+      "text": "Our team is checking your {provider} payment. We will notify you as soon as it is confirmed — you can safely leave this page.",
+      "howTitle": "How to pay",
+      "fallback": {
+        "CARD": "Our team will contact you on the phone number or e-mail of your account to send you a secure card payment link.",
+        "OOREDOO": "Our team will contact you on the phone number or e-mail of your account with the details to pay with Ooredoo.",
+        "OMANTEL": "Our team will contact you on the phone number or e-mail of your account with the details to pay with Omantel.",
+        "CRYPTO": "Our team will contact you with the USDT address and network to use. Send the equivalent shown below."
+      },
+      "usdt": "Equivalent to send: {usdt} USDT",
+      "referenceLabel": "Your payment reference (optional)",
+      "referenceHint": "Transfer number, the phone number you paid from, or the last digits. It helps our team find your payment faster.",
+      "referenceSend": "Send the reference",
+      "referenceSent": "Reference received: {reference}. Our team is checking it.",
+      "reserved": "Your order is reserved until {time}.",
+      "cancel": "Choose another method",
+      "cancelHint": "Only if you have not sent any money yet.",
+      "rejectedReason": "Reason: {note}",
+      "rejectedNext": "You can still pay this order with another method while it is reserved.",
+      "errors": {
+        "invalid_input": "Enter a reference of 3 to 120 characters.",
+        "payment_not_pending": "This payment is no longer waiting. Refresh the page.",
+        "forbidden": "You already sent a reference: our team must settle this payment first.",
+        "rate_limited": "Too many attempts. Please wait a few minutes.",
+        "unauthenticated": "Your session has expired. Please sign in again.",
+        "generic": "We could not save this. Please try again."
+      }
     }
   },
   "crypto": {
@@ -221,5 +271,6 @@
     "title": "Verify your identity to pay with crypto",
     "text": "Send a photo of your ID and a selfie. As soon as our team has validated them, crypto payment is unlocked for your account.",
     "cta": "Verify my identity"
-  }
+  },
+  "manualBadge": "Confirmed by our team"
 }

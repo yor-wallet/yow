@@ -8,6 +8,7 @@ import { Link, useRouter } from '@/i18n/navigation';
 import { formatBaisa, parseOmrToBaisa } from '@/lib/money';
 import { cn } from '@/lib/cn';
 import type { PaymentMethodOption } from '@/lib/payments/types';
+import { isManualMethod } from '@/lib/payments/manual-meta';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { topUpAction } from '@/app/[locale]/wallet/actions';
@@ -147,8 +148,9 @@ export function TopUpForm({ methods, minBaisa, maxBaisa }: { methods: PaymentMet
                 <Icon size={24} aria-hidden="true" className={cn('mt-1 shrink-0', checked ? 'text-blue' : m.available ? 'text-accent' : 'text-muted')} />
                 <span className="text-sm font-semibold leading-tight">{tp(`methods.${m.id}.label`)}</span>
                 <span className="text-[11px] leading-snug text-muted">
-                  {m.available ? tp(`methods.${m.id}.description`) : tp(`reasons.${m.reason ?? 'not_configured'}`)}
+                  {m.available ? (m.manual && isManualMethod(m.id) ? tp(`methods.${m.id}.manual`) : tp(`methods.${m.id}.description`)) : tp(`reasons.${m.reason ?? 'not_configured'}`)}
                 </span>
+                {m.available && m.manual ? <span className="text-[11px] font-semibold leading-snug text-accent">{tp('manualBadge')}</span> : null}
               </label>
             );
           })}

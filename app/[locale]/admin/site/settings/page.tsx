@@ -5,7 +5,10 @@ import { requireAdmin } from '@/lib/admin/guard';
 import { getSettings } from '@/lib/admin/settings';
 import { PAYMENT_SETTING_SECTIONS, toFormValue } from '@/lib/admin/payment-settings';
 import { configuredNetworks, maskAddress, NETWORK_IDS } from '@/lib/payments/onchain/networks';
-import { AdminForm, FCheckbox, FInput, FMoney } from '@/components/admin/AdminForm';
+import { MANUAL_METHODS } from '@/lib/payments/manual-meta';
+import { manualMethodModes } from '@/lib/payments/registry';
+import { cn } from '@/lib/cn';
+import { AdminForm, FCheckbox, FInput, FMoney, FTextarea } from '@/components/admin/AdminForm';
 import { AdminPageHeader, StatusBadge } from '@/components/admin/ui';
 import { savePaymentSettingsAction } from './actions';
 
@@ -24,6 +27,9 @@ export default async function AdminPaymentSettingsPage({ params }: Props) {
   // Section and field keys are dynamic (`crypto.enabled` → fields.crypto.enabled.label).
   const t = tt as unknown as (key: string, values?: Record<string, string | number>) => string;
   const networks = configuredNetworks();
+  const modes = manualMethodModes(settings);
+  const tm = await getTranslations('payments.methods');
+  const methodName = (id: string) => (tm as unknown as (key: string) => string)(`${id}.label`);
 
   return (
     <>
@@ -55,13 +61,40 @@ export default async function AdminPaymentSettingsPage({ params }: Props) {
                 })}
               </ul>
             ) : null}
+            {section.id === 'manual' ? (
+              <div className="mt-3">
+                <h3 className="text-sm font-semibold">{t('manual.modesTitle')}</h3>
+                <ul className="mt-2 grid gap-2 sm:grid-cols-2" data-testid="manual-modes">
+                  {MANUAL_METHODS.map((id) => {
+                    const cryptoOff = id === 'CRYPTO' && modes[id] === 'manual' && settings['crypto.enabled'] !== 1;
+                    const mode = cryptoOff ? 'off' : modes[id];
+                    return (
+                      <li key={id} className="flex min-w-0 flex-col gap-1 rounded-xl border border-border bg-surface-2 px-3 py-2 text-sm" data-method={id} data-mode={mode}>
+                        <span className="font-semibold">{methodName(id)}</span>
+                        <span className="flex items-start gap-2 text-muted">
+                          <span aria-hidden="true" className={cn('mt-1.5 size-2 shrink-0 rounded-full', mode === 'live' ? 'bg-success' : mode === 'manual' ? 'bg-amber' : 'bg-border-strong')} />
+                          <span className="min-w-0">{cryptoOff ? t('manual.cryptoOff') : t(`manual.mode.${mode}`)}</span>
+                        </span>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            ) : null}
             {section.id === 'crypto' && networks.length === 0 ? <p className="mt-3 rounded-xl border border-border bg-surface-2 p-3 text-sm text-muted">{t('crypto.addressesHint')}</p> : null}
             <AdminForm action={savePaymentSettingsAction} hidden={{ section: section.id }} submitLabel={t('save')} testId={`ps-form-${section.id}`} className="mt-4 flex flex-col gap-4">
               <div className="grid gap-4 sm:grid-cols-2">
                 {section.fields.map((f) => {
-                  const value = settings[f.key] as number | null;
+                  const value = settings[f.key] as number | string | null;
                   const label = t(`fields.${f.key}.label`);
                   const hint = t(`fields.${f.key}.hint`);
+                  if (f.control === 'text') {
+                    return (
+                      <div key={f.key} className="sm:col-span-2">
+                        <FTextarea name={f.key} label={label} hint={hint} rows={3} maxLength={500} defaultValue={toFormValue('text', value)} />
+                      </div>
+                    );
+                  }
                   if (f.control === 'switch') {
                     return (
                       <div key={f.key} className="sm:col-span-2">
@@ -69,7 +102,7 @@ export default async function AdminPaymentSettingsPage({ params }: Props) {
                       </div>
                     );
                   }
-                  if (f.control === 'omr') return <FMoney key={f.key} name={f.key} label={label} hint={hint} defaultValue={toFormValue('omr', value)} />;
+                  if (f.control === 'omr') return <FMoney key={f.key} name={f.key} label={label} hint={hint} defaultValue={toFormValue('omr', value as number | null)} />;
                   return (
                     <FInput
                       key={f.key}

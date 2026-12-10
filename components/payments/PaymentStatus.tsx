@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { CheckCircle2, CircleAlert, ExternalLink, Loader2 } from 'lucide-react';
+import { CheckCircle2, CircleAlert, Clock3, ExternalLink, Loader2 } from 'lucide-react';
 import { useFormatter, useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import { cn } from '@/lib/cn';
@@ -9,6 +9,7 @@ import type { PaymentIntentView } from '@/lib/payments/core';
 import { buttonClasses } from '@/components/ui/Button';
 import { HudCorners } from '@/components/ui/HudCorners';
 import { CryptoPayPanel } from './CryptoPayPanel';
+import { ManualPayPanel } from './ManualPayPanel';
 import { Price } from '@/components/ui/Price';
 
 const PENDING = new Set(['CREATED', 'PENDING', 'REQUIRES_ACTION']);
@@ -27,6 +28,8 @@ export function PaymentStatus({ initial, cancelled }: { initial: PaymentIntentVi
   const attempts = useRef(0);
   const [nonce, setNonce] = useState(0);
   const pending = PENDING.has(view.status);
+  // A payment that staff validate by hand: the customer only ever sees "in progress" until the team decides.
+  const manualOpen = pending && view.manual?.state === 'awaiting';
   // After the customer submits a transaction id: look again right away instead of waiting for the next tick.
   const checkNow = useCallback(() => {
     attempts.current = 0;
@@ -51,14 +54,15 @@ export function PaymentStatus({ initial, cancelled }: { initial: PaymentIntentVi
       } finally {
         if (!stop) setChecking(false);
       }
-      if (!stop) timer = setTimeout(tick, attempts.current < 40 ? 3000 : 15000);
+      // A hand-checked payment can take hours: look every 5 s for the first minute, then every 30 s.
+      if (!stop) timer = setTimeout(tick, manualOpen ? (attempts.current < 12 ? 5000 : 30000) : attempts.current < 40 ? 3000 : 15000);
     };
     timer = setTimeout(tick, 1500);
     return () => {
       stop = true;
       clearTimeout(timer);
     };
-  }, [pending, view.id, nonce]);
+  }, [pending, manualOpen, view.id, nonce]);
 
   const provider = tp(`methods.${view.provider}.label`);
   const succeeded = view.status === 'SUCCEEDED';
@@ -84,22 +88,37 @@ export function PaymentStatus({ initial, cancelled }: { initial: PaymentIntentVi
             failed && 'bg-error/15 text-error',
           )}
         >
-          {succeeded ? <CheckCircle2 size={30} /> : pending ? <Loader2 size={30} className="animate-spin motion-reduce:animate-none" /> : <CircleAlert size={30} />}
+          {succeeded ? (
+            <CheckCircle2 size={30} />
+          ) : manualOpen ? (
+            <Clock3 size={30} />
+          ) : pending ? (
+            <Loader2 size={30} className="animate-spin motion-reduce:animate-none" />
+          ) : (
+            <CircleAlert size={30} />
+          )}
         </span>
         <div className="min-w-0">
           <h2 className="text-xl font-bold sm:text-2xl" data-testid="payment-status-title">
-            {succeeded ? t('succeeded') : pending ? t('pending') : t('failed')}
+            {succeeded ? t('succeeded') : manualOpen ? t('manual.title') : pending ? t('pending') : t('failed')}
           </h2>
           <p className="mt-1 text-sm text-muted">
-            {succeeded ? t('succeededText', { provider }) : pending ? t('pendingText', { provider }) : failure}
+            {succeeded ? t('succeededText', { provider }) : manualOpen ? t('manual.text', { provider }) : pending ? t('pendingText', { provider }) : failure}
           </p>
-          {pending && checking ? <p className="mt-2 text-xs text-accent">{t('checking')}</p> : null}
+          {pending && checking && !manualOpen ? <p className="mt-2 text-xs text-accent">{t('checking')}</p> : null}
         </div>
       </div>
 
       {cancelled && pending ? <p className="mt-4 rounded-xl border border-amber/40 bg-amber/10 p-3 text-sm">{t('cancelledNote')}</p> : null}
       {view.creditedToWallet ? <p className="mt-4 rounded-xl border border-cyan/40 bg-cyan/10 p-3 text-sm">{t('creditedToWallet')}</p> : null}
       {pending && view.crypto ? <CryptoPayPanel view={view} onSubmitted={checkNow} /> : null}
+      {manualOpen ? <ManualPayPanel view={view} onChanged={checkNow} /> : null}
+      {failed && view.manual?.state === 'rejected' ? (
+        <div className="mt-4 rounded-xl border border-error/40 bg-error/10 p-3 text-sm" data-testid="manual-rejected">
+          {view.manual.reviewNote ? <p className="font-semibold">{t('manual.rejectedReason', { note: view.manual.reviewNote })}</p> : null}
+          {view.purpose === 'ORDER' && view.orderNumber ? <p className={view.manual.reviewNote ? 'mt-1 text-muted' : 'text-muted'}>{t('manual.rejectedNext')}</p> : null}
+        </div>
+      ) : null}
       {pending && view.instructions ? (
         <div className="mt-4 rounded-xl border border-border bg-surface/60 p-3 text-sm">
           <p className="font-semibold">{t('instructions')}</p>

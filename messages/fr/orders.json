@@ -27,7 +27,8 @@
     "eta": "Livraison prévue d'ici le {date}",
     "deliveredOn": "Livrée le {date}",
     "more": "+{count}",
-    "view": "Voir la commande {number}"
+    "view": "Voir la commande {number}",
+    "paymentInProgress": "Paiement en cours"
   },
   "loadMore": "Afficher les commandes plus anciennes",
   "status": {

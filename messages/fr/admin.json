@@ -279,7 +279,10 @@
     "pricesSaved": "Prix et stock enregistrés",
     "importChecked": "Fichier vérifié — rien n’est encore enregistré",
     "importApplied": "Prix et stock mis à jour",
-    "verifiedApplied": "Catalogue vérifié appliqué"
+    "verifiedApplied": "Catalogue vérifié appliqué",
+    "manualApproved": "Paiement validé",
+    "manualRejected": "Paiement refusé",
+    "manualLink": "Lien envoyé au client"
   },
   "errors": {
     "forbidden": "Vous n'avez pas l'autorisation d'effectuer cette action.",
@@ -348,7 +351,9 @@
       "range_inverted": "Le maximum ne doit pas être inférieur au minimum.",
       "kyc_notes_required": "Écrivez un message au client (au moins 3 caractères).",
       "kyc_docs_required": "Cochez au moins un document à demander.",
-      "promotion_in_use": "Une commande a déjà utilisé cette promotion : éteignez-la au lieu de la supprimer."
+      "promotion_in_use": "Une commande a déjà utilisé cette promotion : éteignez-la au lieu de la supprimer.",
+      "confirm_required": "Cochez la case pour confirmer que l'argent a bien été reçu.",
+      "payment_link_invalid": "Utilisez un lien sécurisé qui commence par https://"
     },
     "proposal_not_open": "Cette proposition a déjà été traitée.",
     "proposal_no_action": "Cette proposition ne comporte aucune action à appliquer.",
@@ -376,6 +381,14 @@
       "kyc_required": "L’identité du client doit être vérifiée avant d’approuver.",
       "not_found": "Cette demande n’existe plus.",
       "forbidden": "Vous n’avez pas le droit de décider les demandes de paiement en plusieurs fois."
+    },
+    "manualpay": {
+      "self_review": "Vous ne pouvez pas traiter votre propre paiement.",
+      "already_decided": "Une décision est déjà enregistrée pour ce paiement.",
+      "payment_not_pending": "Ce paiement ne peut plus être modifié.",
+      "invalid_input": "Ce paiement n'est pas de ceux qui sont validés à la main.",
+      "not_found": "Ce paiement n'existe plus.",
+      "forbidden": "Vous n'avez pas la permission de valider les paiements."
     }
   },
   "filters": {
@@ -832,7 +845,46 @@
           "label": "Solde maximum du portefeuille",
           "hint": "Vide = 2 000,000 OMR."
         }
+      },
+      "manual": {
+        "enabled": {
+          "label": "Valider les paiements à la main",
+          "hint": "Activé : tout moyen sans prestataire connecté est proposé et vérifié par votre équipe. Désactivé : ces moyens sont masqués aux clients."
+        },
+        "holdHours": {
+          "label": "Garder la commande (heures)",
+          "hint": "Durée pendant laquelle les articles restent réservés le temps que votre équipe vérifie un paiement. 48 par défaut."
+        },
+        "note": {
+          "CARD": {
+            "label": "Consignes : carte",
+            "hint": "Montrées au client après le choix de la carte, par exemple comment vous enverrez le lien de paiement sécurisé. Vide : « notre équipe vous contactera »."
+          },
+          "OOREDOO": {
+            "label": "Consignes : Ooredoo",
+            "hint": "Par exemple le numéro à payer et la référence à indiquer. Vide : « notre équipe vous contactera »."
+          },
+          "OMANTEL": {
+            "label": "Consignes : Omantel",
+            "hint": "Par exemple le numéro à payer et la référence à indiquer. Vide : « notre équipe vous contactera »."
+          },
+          "CRYPTO": {
+            "label": "Consignes : crypto",
+            "hint": "Indiquez l’adresse USDT et le réseau à utiliser. Le client voit l’équivalent en USDT à côté. La crypto doit aussi être activée plus bas."
+          }
+        }
       }
+    },
+    "manual": {
+      "title": "Paiements validés par notre équipe",
+      "description": "Carte, Ooredoo, Omantel et crypto restent disponibles avant même la connexion de leur prestataire. Le client voit « en cours » ; votre équipe financière vérifie l’argent et valide chaque paiement dans Finance › Paiements. Un prestataire connecté reprend toujours la main automatiquement.",
+      "modesTitle": "Comment chaque moyen fonctionne maintenant",
+      "mode": {
+        "live": "Prestataire connecté : confirmation automatique",
+        "manual": "Validé par votre équipe",
+        "off": "Non proposé"
+      },
+      "cryptoOff": "Non proposé : activez la crypto dans la section ci-dessous"
     }
   },
   "kyc": {
@@ -1070,5 +1122,68 @@
     "decided": "Décision",
     "byPartner": "partenaire de financement",
     "alreadyDecided": "Une décision a déjà été enregistrée."
+  },
+  "payments": {
+    "title": "Paiements à valider",
+    "subtitle": "Paiements par carte, Ooredoo, Omantel et crypto que votre équipe vérifie à la main. Le client voit seulement « en cours » tant que vous n'avez pas décidé.",
+    "detailTitle": "Paiement à valider",
+    "tabsLabel": "Statut des paiements",
+    "tab": {
+      "awaiting": "À valider",
+      "approved": "Validés",
+      "rejected": "Refusés",
+      "closed": "Clos"
+    },
+    "empty": {
+      "awaiting": "Aucun paiement n'attend de validation.",
+      "approved": "Aucun paiement validé pour l'instant.",
+      "rejected": "Aucun paiement refusé.",
+      "closed": "Aucun paiement expiré ou annulé."
+    },
+    "purpose": {
+      "TOPUP": "Recharge du portefeuille",
+      "ORDER": "Commande",
+      "INSTALLMENT": "Mensualité FLEX"
+    },
+    "openedAt": "Ouvert le {date}",
+    "referenceSent": "Référence du client : {reference}",
+    "payment": "Paiement",
+    "method": "Moyen",
+    "amount": "Montant",
+    "purposeLabel": "Pour",
+    "order": "Commande",
+    "openedLabel": "Ouvert le",
+    "expiresLabel": "Réservé jusqu'au",
+    "usdtLabel": "Équivalent à recevoir",
+    "referenceLabel": "Référence envoyée par le client",
+    "noReference": "Aucune pour l'instant",
+    "linkCurrent": "Lien de paiement envoyé au client",
+    "customer": "Client",
+    "name": "Nom",
+    "email": "E-mail",
+    "phone": "Téléphone",
+    "identity": "Vérification d'identité",
+    "accountSince": "Compte créé le",
+    "decision": "Décision",
+    "decidedBy": "Décidé le",
+    "reviewNote": "Motif donné au client",
+    "creditedToWallet": "La commande ne pouvait plus être payée : le montant a été crédité sur le portefeuille du client.",
+    "alreadyDecided": "Une décision est déjà enregistrée pour ce paiement.",
+    "own": "C'est votre propre paiement : un autre administrateur doit le traiter.",
+    "readOnly": "Vous pouvez consulter ce paiement mais pas décider.",
+    "late": "Ce paiement a expiré ou a été clos. Si l'argent est vraiment arrivé, vous pouvez encore le valider : la commande est payée, ou le montant va sur le portefeuille du client si la commande n'est plus payable.",
+    "approve": "Valider le paiement",
+    "approveText": "Ne validez qu'après avoir vu arriver {amount}. Le client est prévenu et la commande est marquée payée.",
+    "confirmedLabel": "J'ai vérifié que {amount} a bien été reçu",
+    "reject": "Refuser le paiement",
+    "rejectText": "Le client est informé que le paiement n'a pas pu être confirmé. Rien n'est crédité.",
+    "noteLabel": "Motif montré au client",
+    "noteHint": "Court et poli, par exemple « Nous n'avons pas reçu le virement ».",
+    "linkTitle": "Lien de paiement",
+    "linkText": "Envoyez un lien de paiement sécurisé (par exemple une page de paiement par carte). Le client voit un bouton pour y accéder. Le paiement doit toujours être validé ici.",
+    "linkLabel": "Lien sécurisé (https)",
+    "linkSend": "Envoyer le lien",
+    "cappedOldest": "Les {shown} plus anciens paiements sur {total}. Les autres apparaissent au fur et à mesure de vos validations.",
+    "cappedLatest": "Les {shown} derniers paiements sur {total}."
   }
 }

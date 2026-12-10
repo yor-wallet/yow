@@ -55,7 +55,7 @@ export async function payOrderAction(raw: z.input<typeof paySchema>): Promise<Or
     } else {
       target = {
         kind: 'internal',
-        href: result.status === 'succeeded' ? `/orders/${number}?paid=1` : method === 'CRYPTO' ? `/pay/${result.intentId}` : `/orders/${number}?pay=pending`,
+        href: result.status === 'succeeded' ? `/orders/${number}?paid=1` : `/pay/${result.intentId}`,
       };
     }
   } catch (err) {

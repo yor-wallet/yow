@@ -40,6 +40,8 @@ export type PaymentMethodOption = {
   descriptionKey: `methods.${PaymentMethodId}.description`;
   /** Minimum amount accepted by the provider (baisa), when known. */
   minAmountBaisa?: number;
+  /** Available without a connected provider: the payment waits "in progress" until staff validate it (docs/PAYMENTS.md §10). */
+  manual?: boolean;
 };
 
 export type PaymentContext = {

@@ -15,7 +15,7 @@ const moneyPort: OrderPaymentPort = {
       return i < 0 ? 99 : i;
     };
     return options
-      .map((o) => ({ id: o.id, available: o.available, reason: o.available ? null : (o.reason ?? 'not_configured') }))
+      .map((o) => ({ id: o.id, available: o.available, reason: o.available ? null : (o.reason ?? 'not_configured'), ...(o.manual ? { manual: true } : {}) }))
       .sort((a, b) => order(a.id) - order(b.id));
   },
   async startOrderPayment(orderId, method, ctx): Promise<StartOrderPaymentResult> {

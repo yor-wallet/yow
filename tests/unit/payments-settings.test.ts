@@ -191,6 +191,8 @@ describe('business rules for crypto and gift cards', () => {
     const crypto = async () => (await listPaymentMethods({ purpose: 'ORDER', amountBaisa: 50_000, userId: user.id })).find((m) => m.id === 'CRYPTO')!;
     try {
       for (const k of keys) delete process.env[k];
+      // Live mode: with manual validation switched off, an unconnected method cannot be offered at all.
+      await setSetting('manual.enabled', 0);
       expect(await crypto()).toMatchObject({ available: false, reason: 'not_configured' });
       process.env.CRYPTO_ADDRESS_BSC = '0x5aaeb6053F3E94C9b9A09f33669435E7Ef1BeAed'; // wrong checksum: ignored, never used
       expect(await crypto()).toMatchObject({ available: false, reason: 'not_configured' });
@@ -198,11 +200,46 @@ describe('business rules for crypto and gift cards', () => {
       expect(await crypto()).toMatchObject({ available: false, reason: 'disabled_by_admin' });
       await setSetting('crypto.enabled', 1);
       expect(await crypto()).toMatchObject({ available: true });
+      expect((await crypto()).manual).toBeUndefined(); // connected provider: confirmed automatically, never by hand
       await setSetting('giftcard.enabled', 0);
       const gift = (await listPaymentMethods({ purpose: 'TOPUP', amountBaisa: 0, userId: user.id })).find((m) => m.id === 'GIFT_CARD')!;
       expect(gift).toMatchObject({ available: false, reason: 'disabled_by_admin' });
     } finally {
       for (const k of keys) {
+        if (saved[k] === undefined) delete process.env[k];
+        else process.env[k] = saved[k];
+      }
+    }
+  });
+
+  it('manual validation offers every external method that has no provider connected (the master switches still apply)', async () => {
+    const user = await customer('VERIFIED');
+    const envKeys = ['CRYPTO_ADDRESS_TRON', 'CRYPTO_ADDRESS_BSC', 'CRYPTO_ADDRESS_ETH', 'THAWANI_SECRET_KEY', 'THAWANI_PUBLISHABLE_KEY', 'THAWANI_BASE_URL'] as const;
+    const saved = Object.fromEntries(envKeys.map((k) => [k, process.env[k]]));
+    const list = async (purpose: 'ORDER' | 'TOPUP' = 'ORDER', amountBaisa = 50_000) => listPaymentMethods({ purpose, amountBaisa, userId: user.id });
+    const find = async (id: string, purpose: 'ORDER' | 'TOPUP' = 'ORDER') => (await list(purpose, purpose === 'TOPUP' ? 20_000 : 50_000)).find((m) => m.id === id)!;
+    try {
+      for (const k of envKeys) delete process.env[k];
+      // On by default: card, Ooredoo and Omantel are offered, flagged as validated by the team.
+      for (const id of ['CARD', 'OOREDOO', 'OMANTEL']) expect(await find(id)).toMatchObject({ available: true, manual: true });
+      for (const id of ['CARD', 'OOREDOO', 'OMANTEL', 'CRYPTO']) expect(await find(id, 'TOPUP')).toMatchObject({ available: id !== 'CRYPTO' });
+      // Crypto keeps its own master switch (off until the owner has checked the legal side).
+      expect(await find('CRYPTO')).toMatchObject({ available: false, reason: 'disabled_by_admin' });
+      await setSetting('crypto.enabled', 1);
+      expect(await find('CRYPTO')).toMatchObject({ available: true, manual: true });
+      // The identity rule still applies to crypto.
+      const plain = await customer();
+      const forPlain = (await listPaymentMethods({ purpose: 'ORDER', amountBaisa: 50_000, userId: plain.id })).find((m) => m.id === 'CRYPTO')!;
+      expect(forPlain).toMatchObject({ available: false, reason: 'kyc_required' });
+      // FLEX and gift cards keep their own flows and are never payable here.
+      expect(await find('FLEX')).toMatchObject({ available: false, reason: 'flex_apply_from_product' });
+      expect(await find('GIFT_CARD')).toMatchObject({ available: false, reason: 'gift_card_via_wallet' });
+      // Switching manual validation off puts every unconnected method back to unavailable.
+      await setSetting('manual.enabled', 0);
+      for (const id of ['CARD', 'CRYPTO']) expect(await find(id)).toMatchObject({ available: false, reason: 'not_configured' });
+      for (const id of ['OOREDOO', 'OMANTEL']) expect(await find(id)).toMatchObject({ available: false, reason: 'carrier_agreement_required' });
+    } finally {
+      for (const k of envKeys) {
         if (saved[k] === undefined) delete process.env[k];
         else process.env[k] = saved[k];
       }
@@ -233,6 +270,37 @@ describe('editing the settings (admin)', () => {
     expect(toFormValue('percent', 1_250)).toBe('12.5');
     expect(toFormValue('omr', 2_500)).toBe('2.500');
     expect(toFormValue('omr', null)).toBe('');
+  });
+
+  it('converts the free text of the payment instructions', () => {
+    expect(parseFormValue('text', '  Pay to 9123 4567\r\nQuote your order number  ')).toBe('Pay to 9123 4567\nQuote your order number');
+    expect(parseFormValue('text', 'a\u0000b\u0007c')).toBe('abc');
+    expect(parseFormValue('text', '   ')).toBeNull();
+    expect(toFormValue('text', 'Pay to 9123 4567')).toBe('Pay to 9123 4567');
+    expect(toFormValue('text', null)).toBe('');
+  });
+
+  it('saves the manual-validation section: switch, hold time and the instructions shown to customers', async () => {
+    const admin = await staff('ADMIN');
+    const manual = (v: Record<string, string>) => ({ section: 'manual' as const, values: v });
+    await expect(savePaymentSettings(admin, manual({ 'manual.holdHours': '0' }))).rejects.toMatchObject({ fieldErrors: { 'manual.holdHours': ['out_of_range'] } });
+    await expect(savePaymentSettings(admin, manual({ 'manual.note.CARD': 'x'.repeat(501) }))).rejects.toMatchObject({ fieldErrors: { 'manual.note.CARD': ['too_long'] } });
+    expect(await prisma.setting.count({ where: { key: { in: PAYMENT_KEYS } } })).toBe(0);
+
+    const res = await savePaymentSettings(admin, manual({ 'manual.enabled': '1', 'manual.holdHours': '24', 'manual.note.OOREDOO': 'Pay to 9123 4567.\nQuote your order number.', 'manual.note.CARD': '' }));
+    expect(res).toMatchObject({ section: 'manual', changed: 2 }); // `enabled` is already on by default, an empty note stays unset
+    const now = await getSettings();
+    expect(now['manual.holdHours']).toBe(24);
+    expect(now['manual.note.OOREDOO']).toBe('Pay to 9123 4567.\nQuote your order number.');
+    expect(now['manual.note.CARD']).toBeNull();
+    const audit = await prisma.auditLog.findFirstOrThrow({ where: { action: 'settings.payments.update', actorId: admin.id, entityId: 'manual' }, orderBy: { createdAt: 'desc' } });
+    expect(audit.after).toEqual({ 'manual.holdHours': 24, 'manual.note.OOREDOO': 'Pay to 9123 4567.\nQuote your order number.' });
+
+    // Switching it off hides the unconnected methods; an empty note goes back to "our team will contact you".
+    await savePaymentSettings(admin, manual({ 'manual.enabled': '0', 'manual.note.OOREDOO': '' }));
+    const off = await getSettings();
+    expect(off['manual.enabled']).toBe(0);
+    expect(off['manual.note.OOREDOO']).toBeNull();
   });
 
   it('needs settings:write', async () => {

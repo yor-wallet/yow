@@ -15,8 +15,12 @@ import {
   type LedgerEntryInput,
   type SystemAccountCode,
 } from '@/lib/wallet/ledger';
+import { getSettings, type SettingsMap } from '@/lib/admin/settings';
+import { baseCents } from './onchain/amount';
 import { getAdapter } from './registry';
 import { readCryptoMeta } from './crypto-meta';
+import { manualHoldMs, manualNoteFor, methodMode, newManualMeta, readManualMeta, withManualMeta, type ManualMethodId, type ManualState } from './manual-meta';
+import { notifyStaffOfManualPayment } from './manual-notify';
 import { NETWORKS, NETWORK_IDS, type NetworkId } from './onchain/networks';
 import { assertMethodAllowed } from './policy';
 import { raisePaymentAlert } from './alerts';
@@ -492,6 +496,48 @@ async function launchExternal(
   }
 }
 
+/** Payments a customer can have waiting for staff at the same time: keeps stock holds and the review queue from being flooded. */
+const MAX_OPEN_MANUAL_PER_USER = 5;
+
+async function assertManualCapacity(userId: string): Promise<void> {
+  const open = await prisma.paymentIntent.count({
+    where: { userId, status: 'PENDING', metadata: { path: ['manual', 'state'], equals: 'awaiting' satisfies ManualState } },
+  });
+  if (open >= MAX_OPEN_MANUAL_PER_USER) throw new MoneyError('too_many_pending', 'Too many payments are waiting for validation');
+}
+
+/**
+ * Open a payment that staff validate by hand (docs/PAYMENTS.md §10). No provider is called: the intent becomes
+ * PENDING with the owner's instructions copied into `metadata.manual`, and the order keeps its stock for the
+ * configured number of hours (`manual.holdHours`) instead of the usual 60 minutes. Staff are told. The customer
+ * sees "in progress" until a finance administrator validates or refuses the payment.
+ */
+async function launchManual(
+  intent: PaymentIntent,
+  method: ManualMethodId,
+  settings: SettingsMap,
+  opts: { holdOrderId?: string | null } = {},
+): Promise<StartPaymentResult> {
+  const until = new Date(Date.now() + manualHoldMs(settings));
+  const holdOrderId = opts.holdOrderId ?? intent.orderId;
+  await prisma.$transaction(async (tx) => {
+    const opened = await tx.paymentIntent.updateMany({
+      where: { id: intent.id, status: 'CREATED' },
+      data: {
+        status: 'PENDING',
+        expiresAt: until,
+        metadata: withManualMeta(metaOf(intent), newManualMeta(manualNoteFor(settings, method))) as Prisma.InputJsonValue,
+      },
+    });
+    if (opened.count === 1 && holdOrderId) {
+      await tx.stockReservation.updateMany({ where: { orderId: holdOrderId, status: 'ACTIVE', expiresAt: { lt: until } }, data: { expiresAt: until } });
+    }
+  });
+  const updated = await prisma.paymentIntent.findUniqueOrThrow({ where: { id: intent.id } });
+  if (updated.status === 'PENDING') await notifyStaffOfManualPayment(updated.id);
+  return resultFromIntent(updated, false);
+}
+
 async function replayOrThrow(
   key: string,
   matches: (i: PaymentIntent) => boolean,
@@ -522,7 +568,9 @@ export async function startTopUp(
   if (replay) return replay;
 
   const adapter = getAdapter(methodId);
-  if (!adapter.isConfigured()) throw new MoneyError('method_unavailable', `${adapter.displayName} is not available`);
+  const settings = await getSettings();
+  const mode = methodMode(methodId, adapter.isConfigured(), settings);
+  if (mode === 'off') throw new MoneyError('method_unavailable', `${adapter.displayName} is not available`);
   if (methodId === 'CRYPTO') await assertMethodAllowed('CRYPTO', { purpose: 'TOPUP', amountBaisa, userId });
   const limits = await getWalletLimits();
   if (amountBaisa < Math.max(limits.minTopUpBaisa, adapter.minAmountBaisa ?? 0)) {
@@ -530,6 +578,7 @@ export async function startTopUp(
   }
   if (amountBaisa > limits.maxTopUpBaisa) throw new MoneyError('amount_above_maximum', undefined, { maxBaisa: limits.maxTopUpBaisa });
 
+  if (mode === 'manual') await assertManualCapacity(userId);
   const customer = await customerOf(userId);
   const wallet = await ensureWallet(userId);
   if (wallet.status !== 'ACTIVE') throw new MoneyError('wallet_frozen');
@@ -550,6 +599,7 @@ export async function startTopUp(
     }
     throw err;
   }
+  if (mode === 'manual') return launchManual(intent, methodId as ManualMethodId, settings);
   const locale = opts.locale ?? customer.locale;
   return launchExternal(intent, adapter, customer, locale, 'DOOM Wallet top-up');
 }
@@ -611,9 +661,22 @@ export async function startOrderPayment(
 
   if (!isExternalProvider(methodId)) throw new MoneyError('method_unavailable', `${methodId} cannot pay an order directly`);
   const adapter = getAdapter(methodId);
-  if (!adapter.isConfigured()) throw new MoneyError('method_unavailable', `${adapter.displayName} is not available`);
+  const settings = await getSettings();
+  const mode = methodMode(methodId, adapter.isConfigured(), settings);
+  if (mode === 'off') throw new MoneyError('method_unavailable', `${adapter.displayName} is not available`);
   if (methodId === 'CRYPTO') await assertMethodAllowed('CRYPTO', { purpose: 'ORDER', amountBaisa: order.totalBaisa, userId });
   if (adapter.minAmountBaisa && order.totalBaisa < adapter.minAmountBaisa) throw new MoneyError('amount_below_minimum');
+
+  if (mode === 'manual') {
+    // One payment waiting for validation per order: coming back (or tapping another method) shows the same one,
+    // so a customer never ends up sending the money twice.
+    const open = await prisma.paymentIntent.findFirst({
+      where: { orderId, userId, status: 'PENDING', expiresAt: { gt: new Date() }, metadata: { path: ['manual', 'state'], equals: 'awaiting' satisfies ManualState } },
+      orderBy: { createdAt: 'desc' },
+    });
+    if (open && open.amountBaisa === order.totalBaisa) return resultFromIntent(open, true);
+    await assertManualCapacity(userId);
+  }
 
   const reusable = await prisma.paymentIntent.findFirst({
     where: { orderId, provider: methodId, userId, status: 'PENDING', redirectUrl: { not: null }, expiresAt: { gt: new Date() } },
@@ -633,6 +696,7 @@ export async function startOrderPayment(
     }
     throw err;
   }
+  if (mode === 'manual') return launchManual(intent, methodId as ManualMethodId, settings);
   return launchExternal(intent, adapter, customer, opts.locale ?? customer.locale, `DOOM order ${order.number}`);
 }
 
@@ -681,7 +745,9 @@ export async function startInstallmentPayment(
   }
 
   const adapter = getAdapter(methodId);
-  if (!adapter.isConfigured()) throw new MoneyError('method_unavailable', `${adapter.displayName} is not available`);
+  const settings = await getSettings();
+  const mode = methodMode(methodId, adapter.isConfigured(), settings);
+  if (mode === 'off') throw new MoneyError('method_unavailable', `${adapter.displayName} is not available`);
   if (methodId === 'CRYPTO') await assertMethodAllowed('CRYPTO', { purpose: 'INSTALLMENT', amountBaisa: inst.amountBaisa, userId });
   if (adapter.minAmountBaisa && inst.amountBaisa < adapter.minAmountBaisa) {
     throw new MoneyError('amount_below_minimum', undefined, { minBaisa: adapter.minAmountBaisa });
@@ -702,6 +768,7 @@ export async function startInstallmentPayment(
       return resultFromIntent(current, true);
     }
   }
+  if (mode === 'manual') await assertManualCapacity(userId);
 
   let intent: PaymentIntent;
   try {
@@ -736,6 +803,9 @@ export async function startInstallmentPayment(
       if (again) return again;
     }
     throw err;
+  }
+  if (mode === 'manual') {
+    return launchManual(intent, methodId as ManualMethodId, settings, { holdOrderId: firstAtConfirmation ? inst.application.orderId : null });
   }
   return launchExternal(intent, adapter, customer, opts.locale ?? customer.locale, 'DOOM FLEX instalment');
 }
@@ -803,6 +873,22 @@ export type PaymentIntentView = {
   ledgerTransactionId: string | null;
   /** USDT payment instructions while a crypto payment is open (what to send, where, and the transfer's progress). */
   crypto: CryptoPayView | null;
+  /** Set when staff validate this payment by hand: what the customer sees while it is "in progress". */
+  manual: ManualView | null;
+  /** End of the window in which the payment can still be completed (ISO), when there is one. */
+  expiresAt: string | null;
+};
+
+export type ManualView = {
+  state: ManualState;
+  /** What to do to pay, typed by the owner. */
+  note: string | null;
+  /** What the customer sent as proof of payment (transfer number…). */
+  reference: string | null;
+  /** Why staff refused the payment (shown to the customer). */
+  reviewNote: string | null;
+  /** Equivalent in USDT (two decimals) for a manual crypto payment. */
+  usdt: string | null;
 };
 
 export type CryptoPayView = {
@@ -826,6 +912,18 @@ function cryptoViewOf(metadata: unknown): CryptoPayView | null {
     paymentExpiresAt: c.paymentExpiresAt,
     tx: c.tx ? { network: c.tx.network, hash: c.tx.hash } : null,
     check: c.check ? { state: c.check.state, confirmations: c.check.confirmations ?? null, required: c.check.required ?? null, reason: c.check.reason ?? null } : null,
+  };
+}
+
+function manualViewOf(intent: PaymentIntent): ManualView | null {
+  const m = readManualMeta(intent.metadata);
+  if (!m) return null;
+  return {
+    state: m.state,
+    note: m.note,
+    reference: m.reference,
+    reviewNote: m.reviewNote,
+    usdt: intent.provider === 'CRYPTO' && intent.amountBaisa > 0 ? (baseCents(intent.amountBaisa) / 100).toFixed(2) : null,
   };
 }
 
@@ -865,6 +963,8 @@ export async function getPaymentIntentView(
     creditedToWallet: meta.creditedToWallet === true,
     ledgerTransactionId: intent.ledgerTransactions[0]?.id ?? null,
     crypto: pending && intent.provider === 'CRYPTO' ? cryptoViewOf(intent.metadata) : null,
+    manual: manualViewOf(intent),
+    expiresAt: pending && intent.expiresAt ? intent.expiresAt.toISOString() : null,
   };
 }
 

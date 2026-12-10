@@ -100,7 +100,7 @@ export default async function CheckoutPage({ params, searchParams }: Props) {
   }
 
   const amount = quote.totalBaisa ?? Math.max(0, quote.subtotalBaisa - quote.discountBaisa);
-  const methods: CheckoutMethod[] = (await getPaymentPort().listPaymentMethods({ userId, amountBaisa: amount })).map((m) => ({ id: m.id, available: m.available, reason: m.reason ?? null }));
+  const methods: CheckoutMethod[] = (await getPaymentPort().listPaymentMethods({ userId, amountBaisa: amount })).map((m) => ({ id: m.id, available: m.available, reason: m.reason ?? null, ...(m.manual ? { manual: true } : {}) }));
 
   const addressDtos: CheckoutAddress[] = addresses.map((a) => ({
     id: a.id,
