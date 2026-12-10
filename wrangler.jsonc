@@ -51,7 +51,7 @@
 		"NODE_ENV": "production",
 		// Public address of the site: origin check on API writes, links in e-mails, payment return pages.
 		// Change it here (not in the dashboard) when a custom domain is attached.
-		"APP_URL": "https://doom.dy-toure.workers.dev",
+		"APP_URL": "https://doom.amvora.workers.dev",
 		// Public project address (not a secret): builds the links of uploaded product photos.
 		"SUPABASE_URL": "https://ommilnumhbsfgwfinzsd.supabase.co"
 	}
