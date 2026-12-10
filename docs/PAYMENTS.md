@@ -193,6 +193,8 @@ Sécurités déjà en place : adresses validées, USDT officiel uniquement, mont
 
 **À faire par le propriétaire pour que le client sache quoi payer :** renseigner une consigne par moyen (numéro Ooredoo/Omantel du commerce, marche à suivre pour la carte) ; sans consigne le client lit « notre équipe vous contactera… ».
 
+**Crypto sur Cloudflare (constaté le 10/12/2026)** : le Worker n'a que `CRON_SECRET` et `SESSION_SECRET` ; tant que `CRYPTO_ADDRESS_TRON`, `CRYPTO_ADDRESS_BSC` et `CRYPTO_ADDRESS_ETH` ne sont pas saisies dans ses variables (valeurs publiques, à recopier depuis Vercel), la crypto n'a pas de prestataire branché et passe donc en **validation manuelle** : écrire alors l'adresse USDT et le réseau dans la consigne `manual.note.CRYPTO`. Avec les trois adresses, elle retrouve la vérification automatique sur la blockchain (§3).
+
 **Limites connues**
 - Le refus prévient le client **dans l'application** (notification) ; pas encore d'e-mail au client.
 - Pas de rappel automatique à l'équipe si un paiement attend depuis longtemps (la file est triée du plus ancien au plus récent).
